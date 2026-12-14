@@ -36,6 +36,7 @@
     </section>
 
     <section id="brief" class="screen" hidden>
+      <canvas id="intro-scene" class="scene" width="320" height="120" aria-hidden="true"></canvas>
       <p class="kicker" id="brief-kicker"></p>
       <h1 id="brief-title"></h1>
       <p id="brief-intro"></p>
@@ -56,15 +57,26 @@
     <section id="town" class="screen" hidden>
       <header>
         <span id="left" aria-live="polite"></span>
-        <button id="leave">Casos</button>
+        <button id="pause">Pausa</button>
         <button id="open-notebook">Tablero</button>
         <button id="open-accuse">Acusar</button>
-        <button id="mute" aria-pressed="false">Sonido: sí</button>
       </header>
+      <p id="timeup" class="alert" hidden>Se acabó el tiempo. <button id="timeup-accuse">Acusar</button></p>
       <canvas id="map" width="320" height="240" aria-label="Mapa del pueblo"></canvas>
       <p id="hint" class="hint">Camina con las flechas o WASD, o toca el mapa. Acércate a alguien y pulsa E o tócalo.</p>
       <nav id="people" aria-label="Ir a hablar con"></nav>
     </section>
+
+    <dialog id="pause-menu">
+      <div class="who"><h2>Pausa</h2><button class="close" aria-label="Cerrar">X</button></div>
+      <label class="slider">Volumen <input id="volume" type="range" min="0" max="100" step="5"></label>
+      <div class="row center">
+        <button id="mute" aria-pressed="false">Sonido: sí</button>
+        <button id="resume">Seguir</button>
+        <button id="restart">Reiniciar caso</button>
+        <button id="leave">Salir al mapa</button>
+      </div>
+    </dialog>
 
     <dialog id="talk">
       <div class="who">
@@ -106,7 +118,9 @@
       <p id="case-fact"></p>
       <canvas id="board" width="240" height="180" aria-label="Red de confianza descubierta"></canvas>
       <p id="links" class="hint"></p>
-      <ul id="clues"></ul>
+      <h3>Tus hilos</h3>
+      <p class="hint">Toca una pista y luego a quien creas que señala.</p>
+      <div id="corkboard"><svg id="yarn" aria-hidden="true"></svg><div id="clues"></div><div id="faces"></div></div>
       <h3>Sospechosos</h3>
       <ul id="suspects"></ul>
     </dialog>
@@ -123,6 +137,7 @@
     </dialog>
 
     <section id="ending" class="screen" hidden>
+      <canvas id="end-scene" class="scene" width="320" height="120" aria-hidden="true"></canvas>
       <h1 id="verdict"></h1>
       <p id="stars" class="stars"></p>
       <p id="outro"></p>

@@ -32,8 +32,15 @@ const EXTRAS = {
 const PALETTE = { h: '#5c3a28', s: '#e8b796', e: '#1a1c2c', p: '#333c57', z: '#1a1c2c' };
 
 // traits: rasgos del sospechoso, o ['detective'] para el jugador.
-export function drawPerson(ctx, traits, color, x, y) {
-  BODY.forEach((row, j) => {
+// step: 0 quieto; 1 y 2 alternan las piernas al caminar.
+const STRIDE = {
+  1: ['...pp..pp...', '..pp....pp..', '.zzz....zzz.'],
+  2: ['...pp..pp...', '....pppp....', '....zzzz....'],
+};
+
+export function drawPerson(ctx, traits, color, x, y, step = 0) {
+  const body = step ? [...BODY.slice(0, 13), ...STRIDE[step]] : BODY;
+  body.forEach((row, j) => {
     [...row].forEach((key, i) => {
       const fill = key === 'c' ? color : PALETTE[key];
       if (!fill) return;
