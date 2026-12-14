@@ -27,6 +27,7 @@ export async function listModels(fetchFn = fetch) {
   return data.models.map((m) => m.name);
 }
 
+const WHO_TOLD = /qui[eé]n(es)?\b.{0,30}(cont[óo]|dijo|chisme|cuento)/i;
 const clean = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
 
 export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fetch(...args) }) {
@@ -41,6 +42,8 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       await call(fetchFn, 'chat', { model, messages: [] });
     },
     async interpret(question) {
+      // La pregunta clave de la cadena no se deja al azar del modelo.
+      if (caseData.theme.chain && WHO_TOLD.test(question)) return { topic: 'fuente' };
       const ids = SUSPECTS.map((s) => s.id);
       const topics = topicsFor(caseData.theme);
       const format = {
