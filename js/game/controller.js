@@ -1,11 +1,11 @@
 import { ask, confront } from './state.js';
 import { sow, challenge } from '../rumor/rumor.js';
-import { LINES } from '../engines/scripted.js';
+import { linesFor } from '../engines/scripted.js';
 
 export const DEMO_SEED = 2026; // caso 1; ver js/data/cases.js
 const MAX_QUESTION = 300;
 // Preguntas de botón que también existen con IA: ya vienen clasificadas.
-const BUTTONS = { fuente: '¿Quién le contó el chisme?' };
+const BUTTONS = { fuente: '¿Quién le contó el chisme?', chisme: '¿Qué se anda diciendo?' };
 
 export function createController(game, engine) {
   let busy = false;
@@ -27,7 +27,7 @@ export function createController(game, engine) {
       game.gossip = draft.gossip;
       return { ok: true, text, facts, broke, caught };
     } catch (error) {
-      return { ok: false, text: LINES[suspectId].fail, facts: [], error: error.message };
+      return { ok: false, text: linesFor(game.case.theme, suspectId).fail, facts: [], error: error.message };
     } finally {
       busy = false;
     }

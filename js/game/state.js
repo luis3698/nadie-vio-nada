@@ -1,7 +1,7 @@
-import { SLOTS, suspectById } from '../data/village.js';
+import { SLOTS, personOf, tidy } from '../data/village.js';
 import { createGossip, advance, MAX_RUMORS } from '../rumor/spread.js';
 
-export function createGame(caseData, questions = 20) {
+export function createGame(caseData, questions = caseData.theme.questions ?? 20) {
   return { case: caseData, total: questions, left: questions, notebook: [], gossip: createGossip(), over: false };
 }
 
@@ -26,6 +26,7 @@ export function ask(game, suspectId, topic, target) {
     persona: () => known.persona[target] ?? [],
     trofeo: () => known.trofeo,
     motivo: () => known.motivo,
+    chisme: () => known.chisme ?? [],
     fuente: () => {
       const real = game.notebook.find((k) => k.id === `cadena-real-${suspectId}`);
       return real ? [real] : (known.cadena ?? []);
@@ -50,21 +51,27 @@ export function confront(game, suspectId, clueId) {
 }
 
 // suspects: un id, o dos cuando el caso tiene cómplice.
-export function accuse(game, suspects, clueId) {
+// place y rumor: lo que además piden los dos últimos casos.
+export function accuse(game, suspects, clueId, { place, rumor } = {}) {
   game.over = true;
-  const { culprit, partner, theme, theftSlot, hidingPlace, motive, whereabouts } = game.case;
+  const { culprit, partner, theme, theftSlot, hidingPlace, motive, whereabouts, falseRumor, rumors } = game.case;
   const proof = game.notebook.find((k) => k.id === clueId);
   const named = new Set([suspects].flat());
   const guilty = [culprit, partner].filter(Boolean);
   const won = named.size === guilty.length && guilty.every((id) => named.has(id))
-    && proof?.proves === culprit && (theme.proofs?.includes(proof.id) ?? true);
-  const name = suspectById(culprit).name;
+    && proof?.proves === culprit && (theme.proofs?.includes(proof.id) ?? true)
+    && (!theme.find || place === hidingPlace)
+    && (!theme.frame || rumor === falseRumor);
+  const nameOf = (id) => personOf(theme, id).name;
+  const name = nameOf(culprit);
   const story = SLOTS.map((slot) => {
     if (slot === theftSlot) {
-      const helper = partner ? ` ${suspectById(partner).name} mintió para cubrirle.` : '';
-      return `${slot} · ${name} ${theme.deed(theme.places[hidingPlace])}. ¿Por qué? Porque ${motive.text}.${helper}`;
+      const helper = partner ? ` ${nameOf(partner)} mintió para cubrirle.` : '';
+      const framed = theme.frame
+        ? ` Y echó a correr el rumor sobre ${nameOf(rumors.find((r) => r.id === falseRumor).about)}.` : '';
+      return `${slot} · ${name} ${theme.deed(theme.places[hidingPlace])}. ¿Por qué? Porque ${motive.text}.${helper}${framed}`;
     }
     return `${slot} · ${name} estaba en ${theme.places[whereabouts[culprit][slot]]}.`;
   });
-  return { won, story };
+  return { won, story: story.map(tidy) };
 }

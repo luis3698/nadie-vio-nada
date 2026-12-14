@@ -1,4 +1,4 @@
-import { SUSPECTS, RUMOR_OBJECTS, suspectById, wears } from '../data/village.js';
+import { RUMOR_OBJECTS, castOf, personOf, wears } from '../data/village.js';
 import { rumorText } from '../rumor/spread.js';
 import { drawPerson } from './sprites.js';
 import { $, el, fill } from './dom.js';
@@ -11,6 +11,8 @@ export function createTalk({ onChange }) {
   const box = $('#talk');
   let session = null; // { game, controller, mode, logs, waiting }
   let current = null;
+  const person = (id) => personOf(session.game.case.theme, id);
+  const cast = () => castOf(session.game.case.theme);
 
   // Las reacciones pendientes de esta persona entran a su conversación.
   function pull(who) {
@@ -23,7 +25,7 @@ export function createTalk({ onChange }) {
 
   function gossipNodes(id) {
     const line = session.game.gossip.lines.find((l) => l.id === id);
-    const nodes = [el('p', `${suspectById(line.who).name}: ${line.text}`, 'gossip')];
+    const nodes = [el('p', `${person(line.who).name}: ${line.text}`, 'gossip')];
     if (line.result) {
       nodes.push(el('p', line.result.explanation, 'note'));
     } else {
@@ -81,7 +83,7 @@ export function createTalk({ onChange }) {
   }
 
   const reply = (result, lines, who) => {
-    lines.push(['them', `${suspectById(who).name}: ${result.text}`]);
+    lines.push(['them', `${person(who).name}: ${result.text}`]);
     if (result.broke === false) lines.push(['note', 'Esa pista no desmiente nada de lo que dijo.']);
     play(result.facts.length ? 'clue' : 'talk');
   };
@@ -93,7 +95,7 @@ export function createTalk({ onChange }) {
   }
   $('#ask-about').addEventListener('click', () => {
     const target = $('#about').value;
-    askTopic(`¿Qué sabe de ${suspectById(target).name}?`, { topic: 'persona', target });
+    askTopic(`¿Qué sabe de ${person(target).name}?`, { topic: 'persona', target });
   });
   $('#free-ask').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -121,20 +123,22 @@ export function createTalk({ onChange }) {
       $('#demo-asks').hidden = mode !== 'demo';
       $('#free-ask').hidden = mode === 'demo';
       const { theme } = game.case;
-      $('#chain-ask').hidden = !theme.chain;
+      $('#chain-ask').hidden = !theme.chain && !theme.frame;
+      box.querySelector('[data-topic=fuente]').hidden = !theme.chain;
+      box.querySelector('[data-topic=chisme]').hidden = !theme.frame;
       box.querySelector('[data-topic=trofeo]').textContent = theme.askScene;
       fill($('#rumor-place'), Object.entries(theme.places));
     },
     open(id) {
       current = id;
-      const who = suspectById(id);
+      const who = person(id);
       $('#talk-name').textContent = who.name;
       $('#talk-item').textContent = `${who.role}. Siempre lleva ${wears(who)}.`;
       const canvas = $('#portrait');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawPerson(ctx, who.traits, who.color, 0, 0);
-      fill($('#about'), SUSPECTS.filter((s) => s.id !== id).map((s) => [s.id, s.name]));
+      fill($('#about'), cast().filter((s) => s.id !== id).map((s) => [s.id, s.name]));
       pull(id);
       paint();
       box.showModal();

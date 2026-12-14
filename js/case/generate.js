@@ -1,7 +1,8 @@
 import { createRng } from '../rng.js';
-import { SUSPECTS, SLOTS, TRAITS, suspectById, tidy } from '../data/village.js';
+import { SUSPECTS, SLOTS, TRAITS, personOf, tidy } from '../data/village.js';
 import { THEMES } from '../data/themes.js';
 import { addChain } from './chain.js';
+import { addPlaceClues, addRumors } from './finale.js';
 
 const PUBLIC_PLACES = ['plaza', 'panaderia', 'escuela', 'tienda', 'cafetal'];
 const ALIBI_PLACES = ['panaderia', 'escuela', 'tienda', 'cafetal'];
@@ -14,6 +15,7 @@ export function generateCase(seed, caseId = 1) {
   const rng = createRng(seed);
   const theme = THEMES[caseId];
   const placeName = (id) => theme.places[id];
+  const suspectById = (id) => personOf(theme, id);
   const ids = SUSPECTS.map((s) => s.id);
   const [culprit, herring, seer, finder, denier, gossip] = rng.shuffle(ids);
   const theftSlot = rng.pick(SLOTS.slice(1));
@@ -123,5 +125,7 @@ export function generateCase(seed, caseId = 1) {
 
   const result = { seed, caseId, theme, culprit, partner, theftSlot, hidingPlace, motive, whereabouts, lies, knowledge, network, detail };
   if (theme.chain) addChain(result, rng, { herring, goat: gossip });
+  if (theme.find) addPlaceClues(result, rng, { witness: denier });
+  if (theme.frame) addRumors(result, rng, { herring, framed: finder, denier });
   return result;
 }

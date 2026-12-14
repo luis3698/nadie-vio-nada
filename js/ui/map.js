@@ -1,4 +1,4 @@
-import { SUSPECTS } from '../data/village.js';
+import { castOf } from '../data/village.js';
 import { drawPerson } from './sprites.js';
 import { THEMES } from '../data/themes.js';
 
@@ -99,7 +99,7 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
     ctx.fillStyle = '#f4f4f4';
     ctx.fillRect(fx + 14, fy + 8, 4, 12);
 
-    for (const s of SUSPECTS) {
+    for (const s of castOf(theme)) {
       const [x, y] = SPOTS[s.id];
       drawPerson(ctx, s.traits, s.color, x * T + 2, y * T);
       if (hasNews(s.id)) {

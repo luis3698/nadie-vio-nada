@@ -1,9 +1,9 @@
 const KEY = 'nadie-vio-nada';
-const GOOD_PACE = 14;
+const GOOD_PACE = 0.7; // parte de las preguntas
 
 export function starsFor(game, won) {
   if (!won) return 0;
-  return 1 + (game.total - game.left <= GOOD_PACE) + (game.gossip.alert < 3);
+  return 1 + (game.total - game.left <= Math.round(game.total * GOOD_PACE)) + (game.gossip.alert < 3);
 }
 
 // El progreso vive en memoria y se copia al navegador si este lo permite.

@@ -1,4 +1,4 @@
-import { SUSPECTS } from './data/village.js';
+import { SUSPECTS, castOf } from './data/village.js';
 import { generateCase } from './case/generate.js';
 import { createGame, accuse } from './game/state.js';
 import { createController } from './game/controller.js';
@@ -28,9 +28,13 @@ const show = (id) => {
 const hasNews = (id) => Boolean(game?.gossip.lines.some((l) => l.who === id && !l.seen));
 
 function update() {
-  $('#left').textContent = `Preguntas: ${game.left} · Rumores: ${game.gossip.left}`;
+  // En el caso contrarreloj las preguntas se muestran como la noche que pasa.
+  const minutes = (game.total - game.left) * (360 / game.total);
+  const time = `${Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
+  const clock = game.case.theme.clock ? `Hora: ${time} (amanece a las 6:00) · ` : '';
+  $('#left').textContent = `${clock}Preguntas: ${game.left} · Rumores: ${game.gossip.left}`;
   for (const [i, button] of [...$('#people').children].entries()) {
-    const s = SUSPECTS[i];
+    const s = castOf(game.case.theme)[i];
     button.textContent = hasNews(s.id) ? `${s.name} (!)` : s.name;
   }
   map.draw();
@@ -61,7 +65,7 @@ function showBrief(chosen) {
 
 function start() {
   const caseData = generateCase(mode === 'demo' ? current.demoSeed : crypto.getRandomValues(new Uint32Array(1))[0], current.id);
-  const engine = mode === 'demo' ? createScriptedEngine() : createOllamaEngine({ model: $('#model').value, caseData });
+  const engine = mode === 'demo' ? createScriptedEngine(caseData.theme) : createOllamaEngine({ model: $('#model').value, caseData });
   engine.warmUp?.().catch(() => {}); // si falla, el aviso sale al preguntar
   game = createGame(caseData);
   talk.start(game, createController(game, engine), mode);
@@ -118,7 +122,8 @@ for (const button of document.querySelectorAll('dialog .close')) {
 }
 $('#talk').addEventListener('close', () => update());
 $('#confirm-accuse').addEventListener('click', () => {
-  const { won, story } = accuse(game, game.case.partner ? [$('#suspect').value, $('#suspect2').value] : $('#suspect').value, $('#proof').value || null);
+  const { won, story } = accuse(game, game.case.partner ? [$('#suspect').value, $('#suspect2').value] : $('#suspect').value, $('#proof').value || null,
+    { place: $('#place').value, rumor: $('#false-rumor').value });
   const stars = starsFor(game, won);
   progress.record(current.id, stars);
   $('#accuse').close();
