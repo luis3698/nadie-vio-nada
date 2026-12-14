@@ -47,7 +47,7 @@ function path(from, done) {
 
 const near = (x, y, id) => Math.abs(x - SPOTS[id][0]) + Math.abs(y - SPOTS[id][1]) === 1;
 
-export function createMap(canvas, { onTalk, onStep, isPaused }) {
+export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
   const ctx = canvas.getContext('2d');
   let player = [10, 12];
   let route = [];
@@ -102,6 +102,13 @@ export function createMap(canvas, { onTalk, onStep, isPaused }) {
     for (const s of SUSPECTS) {
       const [x, y] = SPOTS[s.id];
       drawPerson(ctx, s.traits, s.color, x * T + 2, y * T);
+      if (hasNews(s.id)) {
+        ctx.fillStyle = '#b13e53';
+        ctx.fillRect(x * T + 11, y * T - 9, 7, 11);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x * T + 14, y * T - 7, 1, 4);
+        ctx.fillRect(x * T + 14, y * T - 1, 1, 1);
+      }
       if (near(...player, s.id)) {
         ctx.fillStyle = '#ffcd75';
         ctx.fillRect(x * T + 6, y * T - 7, 4, 4);
@@ -168,6 +175,7 @@ export function createMap(canvas, { onTalk, onStep, isPaused }) {
 
   return {
     goTo,
+    draw,
     reset() {
       player = [10, 12];
       route = [];

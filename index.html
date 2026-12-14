@@ -16,6 +16,7 @@
       <canvas id="cast" width="144" height="24" aria-hidden="true"></canvas>
       <p>La noche de la feria desapareció la Guacamaya de Oro. Pregunta, contradice y acusa antes del amanecer.</p>
       <button id="play-demo">Jugar la demo</button>
+      <p class="hint">Cinco casos. Lo que digas correrá por el pueblo.</p>
       <div class="box">
         <h2>Juego completo con IA</h2>
         <p id="ai-status">Buscando Ollama…</p>
@@ -24,10 +25,37 @@
       </div>
     </section>
 
+    <section id="cases" class="screen" hidden>
+      <h2>Casos de La Cumbre</h2>
+      <p id="mode-label" class="hint"></p>
+      <ol id="case-list"></ol>
+      <div class="row center">
+        <button id="back-title">Cambiar de modo</button>
+        <button id="reset-progress">Borrar progreso</button>
+      </div>
+    </section>
+
+    <section id="brief" class="screen" hidden>
+      <p class="kicker" id="brief-kicker"></p>
+      <h1 id="brief-title"></h1>
+      <p id="brief-intro"></p>
+      <div class="box">
+        <h2>Cómo usar el chisme</h2>
+        <ul>
+          <li>Suelta un rumor a alguien: tienes 3. Cada dos preguntas avanza de vecino en vecino.</li>
+          <li>Visita a quien tenga un <b>!</b> y lee cómo reaccionó.</li>
+          <li>Si alguien sabe algo que nadie le contó, pulsa «¿Cómo lo sabe?». Cuesta una pregunta.</li>
+          <li>Ojo: un vecino puede repetir lo que de verdad le contaron.</li>
+        </ul>
+      </div>
+      <div class="row center"><button id="begin">Empezar</button><button id="back-cases">Volver</button></div>
+    </section>
+
     <section id="town" class="screen" hidden>
       <header>
         <span id="left" aria-live="polite"></span>
-        <button id="open-notebook">Libreta</button>
+        <button id="leave">Casos</button>
+        <button id="open-notebook">Tablero</button>
         <button id="open-accuse">Acusar</button>
         <button id="mute" aria-pressed="false">Sonido: sí</button>
       </header>
@@ -55,14 +83,23 @@
         <button>Preguntar</button>
       </form>
       <div class="row">
+        <span>Rumor: hallaron</span>
+        <select id="rumor-object" aria-label="Qué se halló"></select>
+        <span>en</span>
+        <select id="rumor-place" aria-label="Dónde"></select>
+        <button id="sow"></button>
+      </div>
+      <div class="row">
         <select id="evidence" aria-label="Pista para mostrar"></select>
         <button id="show">Mostrar pista</button>
       </div>
     </dialog>
 
     <dialog id="notebook">
-      <div class="who"><h2>Libreta</h2><button class="close" aria-label="Cerrar">X</button></div>
+      <div class="who"><h2>Tablero</h2><button class="close" aria-label="Cerrar">X</button></div>
       <p id="case-fact"></p>
+      <canvas id="board" width="240" height="180" aria-label="Red de confianza descubierta"></canvas>
+      <p id="links" class="hint"></p>
       <ul id="clues"></ul>
       <h3>Sospechosos</h3>
       <ul id="suspects"></ul>
@@ -70,7 +107,7 @@
 
     <dialog id="accuse">
       <div class="who"><h2>Acusar</h2><button class="close" aria-label="Cerrar">X</button></div>
-      <p class="hint">Solo hay una oportunidad. La prueba es algo visto o hallado en el robo; cruza las dos para saber de quién es.</p>
+      <p class="hint">Solo hay una oportunidad. Sirve algo visto o hallado en el robo, o un desliz: saber lo que nadie contó.</p>
       <label>Culpable <select id="suspect"></select></label>
       <label>Prueba <select id="proof"></select></label>
       <button id="confirm-accuse">Acusar ahora</button>
@@ -78,9 +115,11 @@
 
     <section id="ending" class="screen" hidden>
       <h1 id="verdict"></h1>
+      <p id="stars" class="stars"></p>
+      <p id="outro"></p>
       <h2>Lo que de verdad pasó</h2>
       <ol id="story"></ol>
-      <button id="again">Volver al inicio</button>
+      <div class="row center"><button id="retry">Repetir el caso</button><button id="again">Mapa de casos</button></div>
     </section>
   </main>
   <script type="module" src="js/main.js"></script>

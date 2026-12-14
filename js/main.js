@@ -1,41 +1,73 @@
 import { SUSPECTS } from './data/village.js';
 import { generateCase } from './case/generate.js';
 import { createGame, accuse } from './game/state.js';
-import { createController, DEMO_SEED } from './game/controller.js';
+import { createController } from './game/controller.js';
+import { createProgress, starsFor } from './game/progress.js';
 import { createScriptedEngine } from './engines/scripted.js';
 import { createOllamaEngine, listModels } from './engines/ollama.js';
 import { createMap } from './ui/map.js';
 import { createTalk } from './ui/dialog.js';
 import { openNotebook, openAccuse } from './ui/notebook.js';
+import { renderCases, starText } from './ui/cases.js';
 import { drawPerson } from './ui/sprites.js';
 import { play, toggleMute } from './ui/sound.js';
 import { $, el, fill } from './ui/dom.js';
 
 const PREFERRED_MODEL = 'nemotron-3-nano:4b';
 let game = null;
+let mode = 'demo';
+let current = null; // caso elegido
+
+const storage = () => { try { return localStorage; } catch { return null; } };
+const progress = createProgress(storage());
 
 const show = (id) => {
   for (const screen of document.querySelectorAll('.screen')) screen.hidden = screen.id !== id;
   scrollTo(0, 0);
 };
-const updateHud = () => { $('#left').textContent = `Preguntas: ${game.left}`; };
+const hasNews = (id) => Boolean(game?.gossip.lines.some((l) => l.who === id && !l.seen));
 
-const talk = createTalk({ onChange: updateHud });
+function update() {
+  $('#left').textContent = `Preguntas: ${game.left} · Rumores: ${game.gossip.left}`;
+  for (const [i, button] of [...$('#people').children].entries()) {
+    const s = SUSPECTS[i];
+    button.textContent = hasNews(s.id) ? `${s.name} (!)` : s.name;
+  }
+  map.draw();
+}
+
+const talk = createTalk({ onChange: () => update() });
 const map = createMap($('#map'), {
-  onTalk: (id) => talk.open(id),
+  onTalk: (id) => { talk.open(id); update(); },
   onStep: () => play('step'),
   isPaused: () => $('#town').hidden || Boolean(document.querySelector('dialog[open]')),
+  hasNews,
 });
 
-function start(mode) {
-  const caseData = generateCase(mode === 'demo' ? DEMO_SEED : crypto.getRandomValues(new Uint32Array(1))[0]);
+function showCases(chosen = mode) {
+  mode = chosen;
+  $('#mode-label').textContent = mode === 'demo' ? 'Modo demo: casos fijos, preguntas con botones.' : `Con IA: ${$('#model').value}`;
+  renderCases(progress, showBrief);
+  show('cases');
+}
+
+function showBrief(chosen) {
+  current = chosen;
+  $('#brief-kicker').textContent = `Caso ${current.id} · ${current.crime}`;
+  $('#brief-title').textContent = current.title;
+  $('#brief-intro').textContent = current.intro;
+  show('brief');
+}
+
+function start() {
+  const caseData = generateCase(mode === 'demo' ? current.demoSeed : crypto.getRandomValues(new Uint32Array(1))[0]);
   const engine = mode === 'demo' ? createScriptedEngine() : createOllamaEngine({ model: $('#model').value, caseData });
   engine.warmUp?.().catch(() => {}); // si falla, el aviso sale al preguntar
   game = createGame(caseData);
   talk.start(game, createController(game, engine), mode);
-  updateHud();
   show('town');
   map.reset();
+  update();
   openNotebook(game);
 }
 
@@ -58,8 +90,21 @@ async function checkAi() {
   }
 }
 
-$('#play-demo').addEventListener('click', () => start('demo'));
-$('#play-ai').addEventListener('click', () => start('ai'));
+$('#play-demo').addEventListener('click', () => showCases('demo'));
+$('#play-ai').addEventListener('click', () => showCases('ai'));
+$('#back-title').addEventListener('click', () => show('title'));
+$('#back-cases').addEventListener('click', () => showCases());
+$('#begin').addEventListener('click', start);
+$('#retry').addEventListener('click', () => showBrief(current));
+$('#again').addEventListener('click', () => showCases());
+$('#leave').addEventListener('click', () => {
+  if (confirm('¿Salir del caso? Se pierde la partida en curso.')) showCases();
+});
+$('#reset-progress').addEventListener('click', () => {
+  if (!confirm('¿Borrar estrellas y casos desbloqueados?')) return;
+  progress.reset();
+  showCases();
+});
 $('#open-notebook').addEventListener('click', () => openNotebook(game));
 $('#open-accuse').addEventListener('click', () => openAccuse(game));
 $('#mute').addEventListener('click', () => {
@@ -70,15 +115,19 @@ $('#mute').addEventListener('click', () => {
 for (const button of document.querySelectorAll('dialog .close')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
+$('#talk').addEventListener('close', () => update());
 $('#confirm-accuse').addEventListener('click', () => {
   const { won, story } = accuse(game, $('#suspect').value, $('#proof').value || null);
+  const stars = starsFor(game, won);
+  progress.record(current.id, stars);
   $('#accuse').close();
   $('#verdict').textContent = won ? '¡Caso resuelto!' : 'Se te escapó';
+  $('#stars').textContent = starText(stars);
+  $('#outro').textContent = won ? current.outro : 'El pueblo ya está inventando que fuiste tú quien se la llevó.';
   $('#story').replaceChildren(...story.map((line) => el('li', line)));
   show('ending');
   play(won ? 'win' : 'lose');
 });
-$('#again').addEventListener('click', () => show('title'));
 $('#people').replaceChildren(...SUSPECTS.map((s) => {
   const button = el('button', s.name);
   button.addEventListener('click', () => map.goTo(s.id));
