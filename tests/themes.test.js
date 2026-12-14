@@ -6,6 +6,7 @@ import { createController } from '../js/game/controller.js';
 import { createScriptedEngine } from '../js/engines/scripted.js';
 import { sow, challenge } from '../js/rumor/rumor.js';
 import { classifyPrompt, topicsFor } from '../js/engines/prompts.js';
+import { createOllamaEngine } from '../js/engines/ollama.js';
 import { knownLinks } from '../js/ui/board.js';
 import { SUSPECTS, TRAITS } from '../js/data/village.js';
 import { THEMES } from '../js/data/themes.js';
@@ -212,5 +213,13 @@ test('los nombres con artículo van en minúscula a mitad de frase', () => {
       const texts = JSON.stringify([c.knowledge, c.lies]);
       assert.doesNotMatch(texts, /[a-záéíóú,] La (profe|alcaldesa)/);
     }
+  }
+});
+
+test('con IA, «¿quién le contó?» escrito a mano llega a la cadena sin depender del modelo', async () => {
+  const fetchFn = async () => { throw new Error('no debía llamar'); };
+  const ask2 = createOllamaEngine({ model: 'x', caseData: generateCase(2, 2), fetchFn });
+  for (const q of ['¿Quién le contó eso?', '¿quien te lo dijo?', '¿Y a usted quién le vino con el chisme?']) {
+    assert.deepEqual(await ask2.interpret(q), { topic: 'fuente' }, q);
   }
 });
