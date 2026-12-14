@@ -24,17 +24,26 @@ export function deliver(game, who, rumor, from = null) {
   let extra;
   let source = null;
   const finder = holderOf(caseData, 'rastro');
+  const lie = caseData.lies[who];
+  // Un rumor "toca" a alguien si cae donde dice haber estado.
+  const claimed = lie?.claimedPlace ?? caseData.whereabouts[who][caseData.theftSlot];
+  const touched = rumor.place === claimed;
+  const slipped = gossip.lines.some((l) => l.kind === 'desliz');
   if (who === caseData.culprit) {
     gossip.alert = heard.length;
-    kind = heard.length === 1 ? 'desliz' : 'encubre';
-    extra = caseData.detail.said;
-  } else if (caseData.lies[who]) {
-    kind = 'nervios';
+    if (touched && !slipped) {
+      kind = 'desliz';
+      extra = caseData.detail.said;
+    }
+  } else if (lie) {
+    if (touched) kind = 'nervios';
   } else if (caseData.network[finder].includes(who)) {
     // Trampa honesta: parece saber de más, pero se lo contó su vecino.
     kind = 'eco';
     source = finder;
     extra = TRAITS[physical(caseData, 'rastro').trait].trace;
+  } else if (touched) {
+    kind = 'testigo';
   }
 
   const line = {

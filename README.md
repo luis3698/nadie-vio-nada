@@ -6,11 +6,11 @@ Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ol
 
 ## El pueblo chismea
 
-Suelta un rumor y viajará de vecino en vecino. El culpable puede delatarse sabiendo algo que nadie le contó; pulsa **«¿Cómo lo sabe?»** para pillarlo. Cuidado: un vecino puede repetir algo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.
+Suelta un rumor y viajará de vecino en vecino. Todos reaccionan dando una razón. Si el rumor cae donde el culpable **dice** haber estado, puede escapársele algo que no podría saber; pulsa **«¿Cómo lo sabe?»** para pillarlo (fallar cuesta 3 preguntas). Cuidado: un vecino puede repetir algo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.
 
 ![El pueblo](docs/img/pueblo.jpg)
 
-| Un desliz | El tablero |
+| Un rumor | El tablero |
 |---|---|
 | ![Interrogatorio](docs/img/interrogatorio.jpg) | ![Tablero](docs/img/tablero.jpg) |
 
