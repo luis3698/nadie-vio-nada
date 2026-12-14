@@ -5,6 +5,7 @@ import { createGame, ask, accuse } from '../js/game/state.js';
 import { createController } from '../js/game/controller.js';
 import { createScriptedEngine } from '../js/engines/scripted.js';
 import { guard } from '../js/engines/guard.js';
+import { createOllamaEngine } from '../js/engines/ollama.js';
 import { sow } from '../js/rumor/rumor.js';
 import { starsFor } from '../js/game/progress.js';
 import { castOf } from '../js/data/village.js';
@@ -122,4 +123,13 @@ test('los lugares con «el» se contraen', () => {
   for (const id of [1, 2, 3, 4, 5]) {
     for (const c of many(id, 100)) assert.doesNotMatch(JSON.stringify([c.knowledge, c.lies]), /\b(de|a) el\b/);
   }
+});
+
+test('con IA, «¿dónde estaba usted?» siempre es la coartada', async () => {
+  const fetchFn = async () => { throw new Error('no debía llamar'); };
+  const engine = createOllamaEngine({ model: 'x', caseData: generateCase(2, 4), fetchFn });
+  for (const q of ['¿Dónde estaba anoche?', '¿Dónde estaba usted?', '¿Y usted dónde andaba a las 22:00?']) {
+    assert.deepEqual(await engine.interpret(q), { topic: 'coartada' }, q);
+  }
+  await assert.rejects(engine.interpret('¿Dónde estaba la profe?'));
 });

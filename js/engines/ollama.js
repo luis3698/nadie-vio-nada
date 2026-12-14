@@ -29,6 +29,7 @@ export async function listModels(fetchFn = fetch) {
 
 const WHO_TOLD = /qui[eé]n(es)?\b.{0,30}(cont[óo]|dijo|chisme|cuento)/i;
 const WHAT_SAID = /qu[eé]\b.{0,30}(se (anda )?dic|dicen|rumor|chisme)/i;
+const WHERE_YOU = /d[oó]nde (estaba|andaba|estuvo)( usted)?( anoche| a las [\d:]+)?\s*\?*$/i;
 const clean = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
 
 export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fetch(...args) }) {
@@ -46,6 +47,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       // La pregunta clave de la cadena no se deja al azar del modelo.
       if (caseData.theme.chain && WHO_TOLD.test(question)) return { topic: 'fuente' };
       if (caseData.theme.frame && WHAT_SAID.test(question)) return { topic: 'chisme' };
+      if (WHERE_YOU.test(question)) return { topic: 'coartada' };
       const ids = SUSPECTS.map((s) => s.id);
       const topics = topicsFor(caseData.theme);
       const format = {
