@@ -43,7 +43,8 @@ export const castOf = (theme) => SUSPECTS.map((s) => (theme.guest?.id === s.id ?
 export const personOf = (theme, id) => castOf(theme).find((s) => s.id === id);
 
 // «La profe» a mitad de frase va en minúscula.
-export const tidy = (text) => text.replace(/(?<=[^.!?:]\s)La (?=profe|alcaldesa)/g, 'la ');
+export const tidy = (text) => text.replace(/(?<=[^.!?:]\s)La (?=profe|alcaldesa)/g, 'la ')
+  .replace(/\b(de|a) el\b/g, '$1l');
 
 export const wears = (suspect) => suspect.traits.map((t) => TRAITS[t].name).join(' y ');
 export const suspectById = (id) => SUSPECTS.find((s) => s.id === id);
