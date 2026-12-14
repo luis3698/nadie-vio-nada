@@ -60,12 +60,13 @@ function showBrief(chosen) {
 }
 
 function start() {
-  const caseData = generateCase(mode === 'demo' ? current.demoSeed : crypto.getRandomValues(new Uint32Array(1))[0]);
+  const caseData = generateCase(mode === 'demo' ? current.demoSeed : crypto.getRandomValues(new Uint32Array(1))[0], current.id);
   const engine = mode === 'demo' ? createScriptedEngine() : createOllamaEngine({ model: $('#model').value, caseData });
   engine.warmUp?.().catch(() => {}); // si falla, el aviso sale al preguntar
   game = createGame(caseData);
   talk.start(game, createController(game, engine), mode);
   show('town');
+  map.setTheme(caseData.theme);
   map.reset();
   update();
   openNotebook(game);
@@ -117,13 +118,13 @@ for (const button of document.querySelectorAll('dialog .close')) {
 }
 $('#talk').addEventListener('close', () => update());
 $('#confirm-accuse').addEventListener('click', () => {
-  const { won, story } = accuse(game, $('#suspect').value, $('#proof').value || null);
+  const { won, story } = accuse(game, game.case.partner ? [$('#suspect').value, $('#suspect2').value] : $('#suspect').value, $('#proof').value || null);
   const stars = starsFor(game, won);
   progress.record(current.id, stars);
   $('#accuse').close();
   $('#verdict').textContent = won ? '¡Caso resuelto!' : 'Se te escapó';
   $('#stars').textContent = starText(stars);
-  $('#outro').textContent = won ? current.outro : 'El pueblo ya está inventando que fuiste tú quien se la llevó.';
+  $('#outro').textContent = won ? current.outro : game.case.theme.lose;
   $('#story').replaceChildren(...story.map((line) => el('li', line)));
   show('ending');
   play(won ? 'win' : 'lose');

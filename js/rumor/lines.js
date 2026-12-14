@@ -10,7 +10,9 @@ const BECAUSE = {
   nervios: () => 'yo anduve un buen rato por ese lado y ni me fijé',
   testigo: () => 'yo estuve allá a esa hora y no vi nada en el suelo',
   desliz: (detail) => detail,
-  eco: (trace) => `lo que había junto a la vitrina era ${trace}`,
+  eco: (spot) => `me contaron que junto a ${spot} quedó algo`,
+  complice: (first) => `primero me llegó lo de ${first} y ahora esto`,
+  doble: (first) => `primero me llegó lo de ${first} y ahora esto`,
 };
 
 export const lineFor = (who, kind, rumorText, extra) =>

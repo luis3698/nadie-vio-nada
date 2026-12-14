@@ -4,6 +4,8 @@ import { LINES } from '../engines/scripted.js';
 
 export const DEMO_SEED = 2026; // caso 1; ver js/data/cases.js
 const MAX_QUESTION = 300;
+// Preguntas de botón que también existen con IA: ya vienen clasificadas.
+const BUTTONS = { fuente: '¿Quién le contó el chisme?' };
 
 export function createController(game, engine) {
   let busy = false;
@@ -39,9 +41,10 @@ export function createController(game, engine) {
         if (!question) return { ok: false, text: '', facts: [], error: 'vacio' };
       }
       return turn(suspectId, async (draft) => {
-        const { topic, target } = await engine.interpret(question);
+        const fixed = BUTTONS[question.topic];
+        const { topic, target } = fixed ? question : await engine.interpret(question);
         const { facts } = ask(draft, suspectId, topic, target);
-        const text = await engine.speak({ suspectId, question, facts });
+        const text = await engine.speak({ suspectId, question: fixed ?? question, facts });
         return { text, facts };
       });
     },

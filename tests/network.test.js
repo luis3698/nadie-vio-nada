@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCase } from '../js/case/generate.js';
-import { SUSPECTS, DETAILS } from '../js/data/village.js';
+import { SUSPECTS } from '../js/data/village.js';
+import { THEMES } from '../js/data/themes.js';
+const DETAILS = THEMES[1].details;
 
 const CASES = Array.from({ length: 5000 }, (_, seed) => generateCase(seed));
 const IDS = SUSPECTS.map((s) => s.id);

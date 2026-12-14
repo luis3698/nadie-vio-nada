@@ -6,7 +6,7 @@ const short = (id) => suspectById(id).name.split(' ').pop();
 // Solo se ven los lazos por los que ya se ha visto correr un chisme.
 export function knownLinks(game) {
   const links = new Map();
-  for (const line of game.gossip.lines) {
+  for (const line of game.gossip.lines.filter((l) => l.seen)) {
     for (const other of [line.from, line.result && line.source]) {
       if (other) links.set([other, line.who].sort().join(), [other, line.who]);
     }

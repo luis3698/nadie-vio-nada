@@ -1,4 +1,4 @@
-import { SLOTS, suspectById, placeName } from '../data/village.js';
+import { SLOTS, suspectById } from '../data/village.js';
 import { createGossip, advance, MAX_RUMORS } from '../rumor/spread.js';
 
 export function createGame(caseData, questions = 20) {
@@ -26,6 +26,10 @@ export function ask(game, suspectId, topic, target) {
     persona: () => known.persona[target] ?? [],
     trofeo: () => known.trofeo,
     motivo: () => known.motivo,
+    fuente: () => {
+      const real = game.notebook.find((k) => k.id === `cadena-real-${suspectId}`);
+      return real ? [real] : (known.cadena ?? []);
+    },
   };
   // Con el tercer rumor el culpable borra el rastro que aún no se haya visto.
   const gone = game.gossip.alert >= MAX_RUMORS;
@@ -40,22 +44,27 @@ export function confront(game, suspectId, clueId) {
   spend(game);
   const lie = game.case.lies[suspectId];
   const broke = Boolean(lie?.breakers.includes(clueId));
-  const facts = broke ? [lie.admission] : [];
+  const facts = broke ? [lie.special?.[clueId] ?? lie.admission] : [];
   note(game, facts);
   return { broke, facts };
 }
 
-export function accuse(game, suspectId, clueId) {
+// suspects: un id, o dos cuando el caso tiene cómplice.
+export function accuse(game, suspects, clueId) {
   game.over = true;
-  const { culprit, theftSlot, hidingPlace, motive, whereabouts } = game.case;
+  const { culprit, partner, theme, theftSlot, hidingPlace, motive, whereabouts } = game.case;
   const proof = game.notebook.find((k) => k.id === clueId);
-  const won = suspectId === culprit && proof?.proves === culprit;
+  const named = new Set([suspects].flat());
+  const guilty = [culprit, partner].filter(Boolean);
+  const won = named.size === guilty.length && guilty.every((id) => named.has(id))
+    && proof?.proves === culprit && (theme.proofs?.includes(proof.id) ?? true);
   const name = suspectById(culprit).name;
   const story = SLOTS.map((slot) => {
     if (slot === theftSlot) {
-      return `${slot} · ${name} entró a la alcaldía, se llevó la Guacamaya de Oro y la escondió en ${placeName(hidingPlace)}. ¿Por qué? Porque ${motive.text}.`;
+      const helper = partner ? ` ${suspectById(partner).name} mintió para cubrirle.` : '';
+      return `${slot} · ${name} ${theme.deed(theme.places[hidingPlace])}. ¿Por qué? Porque ${motive.text}.${helper}`;
     }
-    return `${slot} · ${name} estaba en ${placeName(whereabouts[culprit][slot])}.`;
+    return `${slot} · ${name} estaba en ${theme.places[whereabouts[culprit][slot]]}.`;
   });
   return { won, story };
 }

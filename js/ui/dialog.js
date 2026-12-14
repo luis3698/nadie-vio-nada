@@ -1,9 +1,10 @@
-import { SUSPECTS, PLACES, RUMOR_OBJECTS, suspectById, wears } from '../data/village.js';
+import { SUSPECTS, RUMOR_OBJECTS, suspectById, wears } from '../data/village.js';
 import { rumorText } from '../rumor/spread.js';
 import { drawPerson } from './sprites.js';
 import { $, el, fill } from './dom.js';
 import { play } from './sound.js';
 
+const WHY = { 'sin-preguntas': 'ya no quedan preguntas', ocupado: 'espera la respuesta anterior' };
 const SHORT = (text) => (text.length > 70 ? `${text.slice(0, 67)}…` : text);
 
 export function createTalk({ onChange }) {
@@ -46,7 +47,7 @@ export function createTalk({ onChange }) {
     const { game } = session;
     fill($('#evidence'), game.notebook.map((k) => [k.id, SHORT(k.text)]));
     const blocked = Boolean(session.waiting) || game.left <= 0;
-    for (const control of box.querySelectorAll('#demo-asks button, #free-ask button, #show')) control.disabled = blocked;
+    for (const control of box.querySelectorAll('#demo-asks button, #chain-ask button, #free-ask button, #show')) control.disabled = blocked;
     if (!game.notebook.length) $('#show').disabled = true;
     $('#sow').textContent = `Soltar (${game.gossip.left})`;
     $('#sow').disabled = blocked || game.gossip.left <= 0;
@@ -71,7 +72,7 @@ export function createTalk({ onChange }) {
       for (const k of active.game.notebook.slice(known)) lines.push(['note', `Anotado: ${k.text}`]);
     } else {
       if (you) lines.pop();
-      lines.push(['note', `No se gastó la pregunta: ${result.error}.`]);
+      lines.push(['note', `No se gastó la pregunta: ${WHY[result.error] ?? result.error}.`]);
     }
     pull(who);
     if (active.game.left <= 0) lines.push(['note', 'Se acabaron las preguntas. Hora de acusar.']);
@@ -108,10 +109,9 @@ export function createTalk({ onChange }) {
   });
 
   fill($('#rumor-object'), RUMOR_OBJECTS.map((o) => [o.id, o.name]));
-  fill($('#rumor-place'), PLACES.map((p) => [p.id, p.name]));
   $('#sow').addEventListener('click', () => {
     const rumor = { object: $('#rumor-object').value, place: $('#rumor-place').value };
-    send(`¿Ya supo? Hallaron ${rumorText(rumor)}.`, (who) => session.controller.sow(who, rumor), () => play('talk'));
+    send(`¿Ya supo? Hallaron ${rumorText(session.game.case.theme, rumor)}.`, (who) => session.controller.sow(who, rumor), () => play('talk'));
   });
 
   return {
@@ -120,6 +120,10 @@ export function createTalk({ onChange }) {
       current = null;
       $('#demo-asks').hidden = mode !== 'demo';
       $('#free-ask').hidden = mode === 'demo';
+      const { theme } = game.case;
+      $('#chain-ask').hidden = !theme.chain;
+      box.querySelector('[data-topic=trofeo]').textContent = theme.askScene;
+      fill($('#rumor-place'), Object.entries(theme.places));
     },
     open(id) {
       current = id;

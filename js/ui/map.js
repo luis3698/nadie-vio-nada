@@ -1,17 +1,15 @@
 import { SUSPECTS } from '../data/village.js';
 import { drawPerson } from './sprites.js';
+import { THEMES } from '../data/themes.js';
 
 const T = 16;
 const W = 20;
 const H = 15;
 
-// [x, y, ancho, alto] en casillas.
+// [x, y, ancho, alto] en casillas. El nombre y los colores los pone cada caso.
 const BUILDINGS = [
-  { name: 'PANADERÍA', rect: [1, 1, 5, 3], wall: '#c28569', roof: '#b13e53' },
-  { name: 'ALCALDÍA', rect: [7, 1, 6, 3], wall: '#f2e6c9', roof: '#3b5dc9' },
-  { name: 'ESCUELA', rect: [14, 1, 5, 3], wall: '#ffcd75', roof: '#5d275d' },
-  { name: 'TIENDA', rect: [1, 10, 5, 3], wall: '#94b0c2', roof: '#257179' },
-  { name: 'CAFETAL', rect: [14, 9, 5, 5], crop: true },
+  { rect: [1, 1, 5, 3] }, { rect: [7, 1, 6, 3] }, { rect: [14, 1, 5, 3] },
+  { rect: [1, 10, 5, 3] }, { rect: [14, 9, 5, 5], crop: true },
 ];
 const FOUNTAIN = [9, 7, 2, 2];
 
@@ -52,17 +50,19 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
   let player = [10, 12];
   let route = [];
   let goal = null;
+  let theme = THEMES[1];
 
   function draw() {
-    ctx.fillStyle = '#38b764';
+    ctx.fillStyle = theme.ground;
     ctx.fillRect(0, 0, W * T, H * T);
     ctx.fillStyle = '#257179';
     for (let i = 0; i < 140; i++) ctx.fillRect((i * 97) % 320, (i * 53) % 240, 2, 1);
-    ctx.fillStyle = '#d9c7a0';
+    ctx.fillStyle = theme.path;
     ctx.fillRect(2 * T, 4 * T, 16 * T, 6 * T);
     ctx.fillRect(9 * T, 10 * T, 2 * T, 5 * T);
 
-    for (const b of BUILDINGS) {
+    for (const [i, place] of BUILDINGS.entries()) {
+      const b = { ...place, ...theme.buildings[i] };
       const [x, y, w, h] = b.rect.map((n) => n * T);
       if (b.crop) {
         ctx.fillStyle = '#8a5a3b';
@@ -176,6 +176,9 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
   return {
     goTo,
     draw,
+    setTheme(next) {
+      theme = next;
+    },
     reset() {
       player = [10, 12];
       route = [];

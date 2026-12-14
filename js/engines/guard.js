@@ -1,6 +1,10 @@
 // El modelo pequeño a veces improvisa. Lo que confunda el caso se cambia por texto seguro.
 import { SUSPECTS } from '../data/village.js';
 import { LINES } from './scripted.js';
+import { THEMES } from '../data/themes.js';
+
+// Todos los lugares de todos los casos, sin el artículo.
+const PLACE_WORDS = Object.values(THEMES).flatMap((t) => Object.values(t.places).map((n) => n.replace(/^(el|la|los) /, '')));
 
 const CONFESSION = /lo hice yo|fui yo|yo (me )?(la |lo )?(rob[ée]|llev[ée]|tom[ée]|cog[íi]|escond[íi])|me l[ao] (rob[ée]|llev[ée])/i;
 
@@ -9,8 +13,8 @@ const KEYWORDS = [
   '\\d{1,2}:\\d{2}',
   ...SUSPECTS.map((s) => s.name.split(' ').pop().toLowerCase()),
   'ruana', 'sombrero', 'gafas', 'mochila', 'llave', 'pañoleta',
-  'panader', 'caficultor', 'maestr', 'músico', 'tendero', 'alcaldesa', 'alcaldía',
-  'escuela', 'tienda', 'cafetal', 'plaza',
+  'panader', 'caficultor', 'maestr', 'músico', 'tendero', 'alcaldesa',
+  ...PLACE_WORDS,
 ];
 const KEYWORD = new RegExp(KEYWORDS.join('|'), 'g');
 const keywords = (text) => new Set(text.toLowerCase().match(KEYWORD) ?? []);
