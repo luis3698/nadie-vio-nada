@@ -99,3 +99,33 @@ test('con pista, una confesión añadida deja solo la pista', async () => {
   const text = await engine(reply('Estaba por ahí, y la verdad fui yo.')).speak({ suspectId: 'musico', question: 'x', facts: [fact] });
   assert.equal(text, fact.said);
 });
+
+test('si solo repite la pregunta, se usa la frase escrita', async () => {
+  const e = engine(reply('¿Vio algo raro cerca de la vitrina?'));
+  const text = await e.speak({ suspectId: 'tendero', question: '¿vio algo raro cerca de la vitrina', facts: [] });
+  assert.equal(text, LINES.tendero.none);
+});
+
+const spoken = async (said, line) => engine(reply(line)).speak({ suspectId: 'maestra', question: 'x', facts: [{ said }] });
+
+test('si la IA omite o cambia el dato, se dice la pista tal cual', async () => {
+  const said = 'A las 23:00 vi entrar a la alcaldía a alguien con un manojo de llaves que sonaba.';
+  for (const line of [
+    'No vi el trofeo, fue la Guacamaya de Oro la que desapareció a las 23:00.',
+    'Vi a alguien con llaves entrar a la alcaldía.',
+    'A las 23:00 vi entrar a la alcaldía a Wilmer con sus llaves.',
+  ]) {
+    assert.equal(await spoken(said, line), said);
+  }
+});
+
+test('una versión fiel del dato se respeta', async () => {
+  const said = 'A las 23:00 vi entrar a la alcaldía a alguien con un manojo de llaves que sonaba.';
+  const line = 'Con mucho gusto: a las 23:00 alguien con llaves entró a la alcaldía.';
+  assert.equal(await spoken(said, line), line);
+});
+
+test('no se puede quitar una negación', async () => {
+  const said = 'Le aseguro que a las 22:00 Wilmer no estaba en la tienda.';
+  assert.equal(await spoken(said, 'A las 22:00 Wilmer estaba en la tienda.'), said);
+});

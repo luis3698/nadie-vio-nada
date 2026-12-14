@@ -1,16 +1,35 @@
 // El modelo pequeño a veces improvisa. Lo que confunda el caso se cambia por texto seguro.
-import { SUSPECTS, TRAITS } from '../data/village.js';
+import { SUSPECTS } from '../data/village.js';
 import { LINES } from './scripted.js';
 
 const CONFESSION = /lo hice yo|fui yo|yo (me )?(la |lo )?(rob[ée]|llev[ée]|tom[ée]|cog[íi]|escond[íi])|me l[ao] (rob[ée]|llev[ée])/i;
 
-const INVENTED = new RegExp([
-  ...SUSPECTS.map((s) => s.name.split(' ').pop()),
-  ...Object.keys(TRAITS), 'pañoleta',
-  'panader', 'caficultor', 'maestr', 'músico', 'tendero', 'alcald', 'escuela', 'tienda', 'cafetal',
-].join('|'), 'i');
+// Palabras que cambian el caso: horas, personas, rasgos y lugares.
+const KEYWORDS = [
+  '\\d{1,2}:\\d{2}',
+  ...SUSPECTS.map((s) => s.name.split(' ').pop().toLowerCase()),
+  'ruana', 'sombrero', 'gafas', 'mochila', 'llave', 'pañoleta',
+  'panader', 'caficultor', 'maestr', 'músico', 'tendero', 'alcaldesa', 'alcaldía',
+  'escuela', 'tienda', 'cafetal', 'plaza',
+];
+const KEYWORD = new RegExp(KEYWORDS.join('|'), 'g');
+const keywords = (text) => new Set(text.toLowerCase().match(KEYWORD) ?? []);
+const denies = (text) => /(^|\P{L})no(\P{L}|$)/iu.test(text);
+const bare = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-export function guard(suspectId, facts, text) {
-  if (facts.length) return CONFESSION.test(text) ? facts.map((f) => f.said).join(' ') : text;
-  return CONFESSION.test(text) || INVENTED.test(text) ? LINES[suspectId].none : text;
+// Fiel: conserva todos los datos, no añade otros y no quita una negación.
+function faithful(said, text) {
+  const wanted = keywords(said);
+  const got = keywords(text);
+  return wanted.size > 0 && wanted.size === got.size && [...wanted].every((k) => got.has(k))
+    && (!denies(said) || denies(text));
+}
+
+export function guard(suspectId, facts, text, question = '') {
+  if (facts.length) {
+    const said = facts.map((f) => f.said).join(' ');
+    return !CONFESSION.test(text) && faithful(said, text) ? text : said;
+  }
+  const risky = bare(text) === bare(question) || CONFESSION.test(text) || keywords(text).size > 0;
+  return risky ? LINES[suspectId].none : text;
 }
