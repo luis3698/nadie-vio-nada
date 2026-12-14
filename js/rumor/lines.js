@@ -1,15 +1,17 @@
 // Lo que dice cada quien al oír un rumor. Lo escribe el código para que ningún dato cambie.
+// Todas las reacciones tienen la misma forma: la diferencia está en lo que cada quien sabe.
 const OPEN = {
   panadera: 'Ay, mijo,', caficultor: 'Pues vea,', maestra: 'Permítame precisar:',
   musico: 'Uy, parcero,', tendero: 'Entre nos,', alcaldesa: 'Como primera autoridad, declaro:',
 };
 
-const BODY = {
-  repite: (r) => `¿que hallaron ${r}? Primera noticia; yo de eso no sé nada más.`,
-  nervios: (r) => `¿que hallaron ${r}? Yo anoche andaba en lo mío... no me miren a mí.`,
-  desliz: (r, d) => `¿que hallaron ${r}? Raro, porque ${d}.`,
-  encubre: (r) => `otra vez con cuentos: ahora que ${r}. Yo no vi nada y no me pregunte más.`,
-  eco: (r, clue) => `sobre ${r} no sé, pero junto a la vitrina había ${clue}.`,
+const BECAUSE = {
+  repite: () => 'a mí nadie me había dicho nada de eso',
+  nervios: () => 'yo anduve un buen rato por ese lado y ni me fijé',
+  testigo: () => 'yo estuve allá a esa hora y no vi nada en el suelo',
+  desliz: (detail) => detail,
+  eco: (trace) => `lo que había junto a la vitrina era ${trace}`,
 };
 
-export const lineFor = (who, kind, rumorText, extra) => `${OPEN[who]} ${BODY[kind](rumorText, extra)}`;
+export const lineFor = (who, kind, rumorText, extra) =>
+  `${OPEN[who]} ¿que hallaron ${rumorText}? Raro, porque ${BECAUSE[kind](extra)}.`;

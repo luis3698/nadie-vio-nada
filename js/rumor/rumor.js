@@ -2,6 +2,8 @@ import { spend, note } from '../game/state.js';
 import { suspectById } from '../data/village.js';
 import { deliver } from './spread.js';
 
+export const FALSE_MARK_COST = 3;
+
 export function sow(game, suspectId, { object, place }) {
   const { gossip } = game;
   const id = `${object}-${place}`;
@@ -22,7 +24,11 @@ export function challenge(game, lineId) {
   if (line.result) return line.result;
   spend(game);
   const name = suspectById(line.who).name;
-  let result = { caught: false, explanation: `${name} solo repitió lo que le llegó.`, facts: [] };
+  // Acusar en falso ofende: cuesta caro.
+  if (line.kind !== 'desliz') {
+    for (let i = 1; i < FALSE_MARK_COST && game.left > 0; i++) spend(game);
+  }
+  let result = { caught: false, explanation: `${name} no dijo nada que no pudiera saber. Se ofende y pierdes tiempo.`, facts: [] };
   if (line.kind === 'desliz') {
     const { detail, culprit } = game.case;
     const fact = {
@@ -31,7 +37,7 @@ export function challenge(game, lineId) {
       said: `Eso... eso lo habré oído por ahí.`,
     };
     note(game, [fact]);
-    result = { caught: true, explanation: `${name} se pone pálido: nadie le había contado eso.`, facts: [fact] };
+    result = { caught: true, explanation: `${name} pierde el color: nadie le había contado eso.`, facts: [fact] };
   } else if (line.kind === 'eco') {
     result.explanation = `${name} habla con ${suspectById(line.source).name}: fue quien se lo contó.`;
   }

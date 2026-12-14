@@ -18,6 +18,10 @@ export function createController(game, engine) {
       const { text, facts, broke, caught } = await act(draft);
       game.left = draft.left;
       game.notebook = draft.notebook;
+      // Lo leído mientras la IA pensaba no vuelve a ser novedad.
+      for (const line of draft.gossip.lines) {
+        line.seen ||= game.gossip.lines.some((l) => l.id === line.id && l.seen);
+      }
       game.gossip = draft.gossip;
       return { ok: true, text, facts, broke, caught };
     } catch (error) {
