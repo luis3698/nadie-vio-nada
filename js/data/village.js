@@ -47,7 +47,7 @@ export const MOTIVES = [
   { id: 'deuda', text: 'anda con deudas y esa Guacamaya vale mucha plata' },
   { id: 'concurso', text: 'no soportaba que el trofeo se lo llevara otra persona este año' },
   { id: 'abuelo', text: 'dice que la Guacamaya la mandó hacer su abuelo y que es de su familia' },
-  { id: 'broma', text: 'quería armar un susto en la feria porque nadie le prestaba atención' },
+  { id: 'broma', text: 'quería armar un susto en la feria para que por fin le prestaran atención' },
 ];
 
 export const suspectById = (id) => SUSPECTS.find((s) => s.id === id);

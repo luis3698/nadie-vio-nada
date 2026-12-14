@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nadie vio nada</title>
+  <meta name="description" content="Juego de detectives en pixel art con interrogatorio por IA local">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%231a1c2c'/><rect x='2' y='2' width='4' height='4' fill='%23ffcd75'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <section id="title" class="screen">
+      <p class="kicker">Un caso en el pueblo de La Cumbre</p>
+      <h1>Nadie vio nada</h1>
+      <canvas id="cast" width="144" height="24" aria-hidden="true"></canvas>
+      <p>La noche de la feria desapareció la Guacamaya de Oro. Pregunta, contradice y acusa antes del amanecer.</p>
+      <button id="play-demo">Jugar la demo</button>
+      <div class="box">
+        <h2>Juego completo con IA</h2>
+        <p id="ai-status">Buscando Ollama…</p>
+        <label id="model-row" hidden>Modelo <select id="model"></select></label>
+        <button id="play-ai" disabled>Jugar con IA</button>
+      </div>
+    </section>
+
+    <section id="town" class="screen" hidden>
+      <header>
+        <span id="left" aria-live="polite"></span>
+        <button id="open-notebook">Libreta</button>
+        <button id="open-accuse">Acusar</button>
+        <button id="mute" aria-pressed="false">Sonido: sí</button>
+      </header>
+      <canvas id="map" width="320" height="240" aria-label="Mapa del pueblo"></canvas>
+      <p id="hint" class="hint">Camina con las flechas o WASD, o toca el mapa. Acércate a alguien y pulsa E o tócalo.</p>
+      <nav id="people" aria-label="Ir a hablar con"></nav>
+    </section>
+
+    <dialog id="talk">
+      <div class="who">
+        <canvas id="portrait" width="12" height="16"></canvas>
+        <div><h2 id="talk-name"></h2><p id="talk-item" class="hint"></p></div>
+        <button class="close" aria-label="Cerrar">X</button>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <div id="demo-asks" class="row">
+        <button data-topic="coartada">¿Dónde estaba?</button>
+        <button data-topic="trofeo">¿Vio algo del trofeo?</button>
+        <button data-topic="motivo">¿Quién tendría motivos?</button>
+        <label>¿Qué sabe de… <select id="about"></select></label>
+        <button id="ask-about">Preguntar</button>
+      </div>
+      <form id="free-ask" class="row">
+        <input id="question" maxlength="300" autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta">
+        <button>Preguntar</button>
+      </form>
+      <div class="row">
+        <select id="evidence" aria-label="Pista para mostrar"></select>
+        <button id="show">Mostrar pista</button>
+      </div>
+    </dialog>
+
+    <dialog id="notebook">
+      <div class="who"><h2>Libreta</h2><button class="close" aria-label="Cerrar">X</button></div>
+      <p id="case-fact"></p>
+      <ul id="clues"></ul>
+      <h3>Sospechosos</h3>
+      <ul id="suspects"></ul>
+    </dialog>
+
+    <dialog id="accuse">
+      <div class="who"><h2>Acusar</h2><button class="close" aria-label="Cerrar">X</button></div>
+      <p class="hint">Solo hay una oportunidad. La prueba debe ubicar al culpable en el lugar del robo.</p>
+      <label>Culpable <select id="suspect"></select></label>
+      <label>Prueba <select id="proof"></select></label>
+      <button id="confirm-accuse">Acusar ahora</button>
+    </dialog>
+
+    <section id="ending" class="screen" hidden>
+      <h1 id="verdict"></h1>
+      <h2>Lo que de verdad pasó</h2>
+      <ol id="story"></ol>
+      <button id="again">Volver al inicio</button>
+    </section>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
