@@ -52,6 +52,22 @@ export const PLACES = [
 
 export const SLOTS = ['20:00', '21:00', '22:00', '23:00'];
 
+// Lo que solo vio quien estuvo allí. Si alguien lo menciona sin que se lo hayan contado, se delata.
+export const DETAILS = [
+  { id: 'ganzua', text: 'la vitrina no se rompió: la abrieron con una ganzúa', said: 'la vitrina ni se rompió, la abrieron con una ganzúa' },
+  { id: 'costal', text: 'a la Guacamaya la sacaron envuelta en un costal', said: 'a la Guacamaya la sacaron envuelta en un costal' },
+  { id: 'ventana', text: 'salieron por la ventana de atrás', said: 'por donde salieron fue por la ventana de atrás' },
+  { id: 'ala', text: 'a la Guacamaya se le partió un ala al sacarla', said: 'al sacarla se le partió un ala al pajarraco' },
+  { id: 'bombillo', text: 'aflojaron el bombillo del pasillo antes de entrar', said: 'antes de entrar aflojaron el bombillo del pasillo' },
+];
+
+export const RUMOR_OBJECTS = [
+  { id: 'guante', name: 'un guante' },
+  { id: 'boton', name: 'un botón' },
+  { id: 'moneda', name: 'una moneda' },
+  { id: 'panuelo', name: 'un pañuelo' },
+];
+
 export const MOTIVES = [
   { id: 'deuda', text: 'anda con deudas y esa Guacamaya vale mucha plata' },
   { id: 'concurso', text: 'no soportaba que el trofeo se lo llevara otra persona este año' },
