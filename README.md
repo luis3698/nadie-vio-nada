@@ -15,11 +15,12 @@ Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ol
 - Camina con las flechas o WASD, o toca el mapa. Con **E** o un toque hablas con quien tengas al lado.
 - Tienes **20 preguntas**. Las pistas quedan en la libreta.
 - Muestra una pista a quien creas que miente.
-- Acusa a una persona con la prueba que la pone en el lugar del robo. Solo hay una oportunidad.
+- Cada rasgo (ruana, gafas, mochila…) lo comparten dos personas: cruza lo que se vio con lo que se halló.
+- Acusa a una persona con una prueba física del robo. Solo hay una oportunidad.
 
 | | Modo demo | Juego completo |
 |---|---|---|
-| Qué necesitas | Solo un navegador | Ollama y un modelo |
+| Qué necesitas | Navegador y Python | Además, Ollama y un modelo |
 | Caso | Siempre el mismo | Nuevo en cada partida |
 | Preguntas | Botones | Lo que quieras escribir |
 
@@ -46,6 +47,12 @@ python3 tools/serve.py
 ollama pull nemotron-3-nano:4b
 ```
 
+En una GTX 1060 de 6 GB, `nemotron-3-nano:4b` acertó el tema de 11 de 12 preguntas de prueba y respondió en cerca de 1 segundo; la primera carga puede tardar unos 45 segundos. Su español es sencillo y a veces dice cosas raras. Para probar otro modelo:
+
+```powershell
+node tools/comparar-modelos.mjs nemotron-3-nano:4b
+```
+
 3. Recarga el juego y pulsa **Jugar con IA**. Puedes elegir cualquier modelo que tengas instalado.
 
 ## La regla principal: el código decide, la IA actúa
@@ -55,6 +62,7 @@ Un modelo pequeño olvida y se contradice, así que la verdad del caso nunca dep
 - El código genera culpable, hora, coartadas y testimonios, y garantiza que siempre haya dos pruebas. Las pruebas automáticas lo comprueban sobre 5000 casos.
 - La IA solo clasifica tu pregunta y pone la voz. El código decide qué pista se revela.
 - La IA nunca recibe quién es culpable, así que no lo puede soltar por más que se lo exijas.
+- Si el modelo improvisa una confesión, o inventa nombres o lugares cuando no tiene nada que contar, el código cambia la frase por una segura.
 - La libreta guarda el texto escrito por el código, no lo que improvise el modelo.
 
 ## Desarrollo

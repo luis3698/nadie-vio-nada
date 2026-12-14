@@ -1,8 +1,10 @@
 import { speakPrompt, classifyPrompt, TOPICS } from './prompts.js';
 import { SUSPECTS } from '../data/village.js';
+import { guard } from './guard.js';
 
 const API = 'http://localhost:11434/api';
-const TIMEOUT_MS = 60000;
+// La primera carga del modelo tardó 45 s en una GTX 1060.
+const TIMEOUT_MS = 120000;
 
 async function call(fetchFn, path, body) {
   let response;
@@ -33,6 +35,10 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
   };
 
   return {
+    // Carga el modelo en memoria antes de la primera pregunta.
+    async warmUp() {
+      await call(fetchFn, 'chat', { model, messages: [] });
+    },
     async interpret(question) {
       const ids = SUSPECTS.map((s) => s.id);
       const format = {
@@ -56,7 +62,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
       const text = await chat(messages, { options: { temperature: 0.7, num_predict: 160 } });
       if (!text) throw new Error('La IA respondió vacío');
-      return text;
+      return guard(suspectId, facts, text);
     },
   };
 }

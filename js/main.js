@@ -30,6 +30,7 @@ const map = createMap($('#map'), {
 function start(mode) {
   const caseData = generateCase(mode === 'demo' ? DEMO_SEED : crypto.getRandomValues(new Uint32Array(1))[0]);
   const engine = mode === 'demo' ? createScriptedEngine() : createOllamaEngine({ model: $('#model').value, caseData });
+  engine.warmUp?.().catch(() => {}); // si falla, el aviso sale al preguntar
   game = createGame(caseData);
   talk.start(game, createController(game, engine), mode);
   updateHud();
