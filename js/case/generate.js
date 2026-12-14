@@ -1,5 +1,5 @@
 import { createRng } from '../rng.js';
-import { SUSPECTS, SLOTS, MOTIVES, suspectById, placeName } from '../data/village.js';
+import { SUSPECTS, SLOTS, MOTIVES, TRAITS, suspectById, placeName } from '../data/village.js';
 
 const PUBLIC_PLACES = ['plaza', 'panaderia', 'escuela', 'tienda', 'cafetal'];
 const ALIBI_PLACES = ['panaderia', 'escuela', 'tienda', 'cafetal'];
@@ -27,14 +27,17 @@ export function generateCase(seed) {
   whereabouts[gossip][theftSlot] = herringTruth;
 
   const nameOf = (id) => suspectById(id).name;
-  const guilty = suspectById(culprit);
+  // Un rasgo se ve y el otro deja rastro: solo cruzándolos queda una persona.
+  const [seenTrait, leftTrait] = rng.shuffle(suspectById(culprit).traits);
 
   const sighting = clue('avistamiento', 'avistamiento', culprit,
-    `A las ${theftSlot}, ${nameOf(seer)} vio entrar a la alcaldía a alguien con ${guilty.item}.`,
-    `A las ${theftSlot} vi entrar a la alcaldía a alguien con ${guilty.item}.`, culprit);
+    `A las ${theftSlot}, ${nameOf(seer)} vio entrar a la alcaldía a alguien con ${TRAITS[seenTrait].seen}.`,
+    `A las ${theftSlot} vi entrar a la alcaldía a alguien con ${TRAITS[seenTrait].seen}.`, culprit);
   const trace = clue('rastro', 'rastro', culprit,
-    `${nameOf(finder)} encontró ${guilty.trace} junto a la vitrina vacía.`,
-    `Encontré ${guilty.trace} junto a la vitrina vacía.`, culprit);
+    `${nameOf(finder)} encontró ${TRAITS[leftTrait].trace} junto a la vitrina vacía.`,
+    `Encontré ${TRAITS[leftTrait].trace} junto a la vitrina vacía.`, culprit);
+  sighting.trait = seenTrait;
+  trace.trait = leftTrait;
   const denial = (witness, liar, claimed) => clue(`desmentido-${liar}`, 'desmentido', liar,
     `${nameOf(witness)} asegura que a las ${theftSlot} ${nameOf(liar)} no estaba en ${placeName(claimed)}.`,
     `Le aseguro que a las ${theftSlot} ${nameOf(liar)} no estaba en ${placeName(claimed)}.`);

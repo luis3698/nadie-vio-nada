@@ -68,3 +68,29 @@ test('el motivo nunca señala a una sola persona', () => {
     assert.ok(about.includes(c.culprit));
   }
 });
+
+const matching = (clue) => SUSPECTS.filter((s) => s.traits.includes(clue.trait)).map((s) => s.id);
+const physical = (c) => {
+  const all = Object.values(c.knowledge).flatMap((k) => k.trofeo);
+  return [all.find((k) => k.id === 'avistamiento'), all.find((k) => k.id === 'rastro')];
+};
+
+test('ninguna pista física señala sola a una persona, pero las dos juntas sí', () => {
+  for (const c of CASES) {
+    const [sighting, trace] = physical(c);
+    const a = matching(sighting);
+    const b = matching(trace);
+    assert.equal(a.length, 2, `seed ${c.seed}`);
+    assert.equal(b.length, 2, `seed ${c.seed}`);
+    assert.deepEqual(a.filter((id) => b.includes(id)), [c.culprit]);
+  }
+});
+
+test('cada persona tiene dos rasgos y cada rasgo lo comparten dos', () => {
+  const count = {};
+  for (const s of SUSPECTS) {
+    assert.equal(s.traits.length, 2);
+    for (const t of s.traits) count[t] = (count[t] ?? 0) + 1;
+  }
+  assert.deepEqual(Object.values(count), [2, 2, 2, 2, 2, 2]);
+});

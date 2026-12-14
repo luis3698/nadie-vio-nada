@@ -1,4 +1,4 @@
-import { SUSPECTS, suspectById } from '../data/village.js';
+import { SUSPECTS, suspectById, wears } from '../data/village.js';
 import { drawPerson } from './sprites.js';
 import { $, el, fill } from './dom.js';
 import { play } from './sound.js';
@@ -84,11 +84,11 @@ export function createTalk({ onChange }) {
       current = id;
       const who = suspectById(id);
       $('#talk-name').textContent = who.name;
-      $('#talk-item').textContent = `${who.role}. Siempre lleva ${who.item}.`;
+      $('#talk-item').textContent = `${who.role}. Siempre lleva ${wears(who)}.`;
       const canvas = $('#portrait');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawPerson(ctx, id, who.color, 0, 0);
+      drawPerson(ctx, who.traits, who.color, 0, 0);
       fill($('#about'), SUSPECTS.filter((s) => s.id !== id).map((s) => [s.id, s.name]));
       paint();
       box.showModal();
