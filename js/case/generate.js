@@ -23,16 +23,17 @@ export function generateCase(seed, caseId = 1) {
   const motive = rng.pick(theme.motives);
   const [culpritClaim, herringTruth, herringClaim] = rng.shuffle(ALIBI_PLACES);
 
+  const lookout = rng.pick(PUBLIC_PLACES); // desde donde miraban los testigos
   const whereabouts = {};
   for (const id of ids) {
     whereabouts[id] = Object.fromEntries(SLOTS.map((slot) => [slot, rng.pick(PUBLIC_PLACES)]));
   }
   Object.assign(whereabouts[culprit], { [theftSlot]: 'alcaldia' });
   whereabouts[herring][theftSlot] = herringTruth;
-  whereabouts[seer][theftSlot] = 'plaza'; // frente a la alcaldía
+  whereabouts[seer][theftSlot] = lookout;
   whereabouts[denier][theftSlot] = culpritClaim;
   whereabouts[gossip][theftSlot] = herringTruth;
-  whereabouts[finder][theftSlot] = 'plaza'; // junto a quien vigilaba: se confirman
+  whereabouts[finder][theftSlot] = lookout; // junto a quien vigilaba: se confirman
 
   const nameOf = (id) => suspectById(id).name;
   // Un rasgo se ve y el otro deja rastro: solo cruzándolos queda una persona.
@@ -107,7 +108,7 @@ export function generateCase(seed, caseId = 1) {
   knowledge[partner ? seer : gossip].motivo = motives;
   if (partner) knowledge[denier].persona[partner] = [denial(denier, partner, culpritClaim)];
   for (const [a, b] of [[seer, finder], [finder, seer]]) {
-    const where = `a las ${theftSlot} ${nameOf(b)} estaba en ${placeName('plaza')}`;
+    const where = `a las ${theftSlot} ${nameOf(b)} estaba en ${placeName(lookout)}`;
     knowledge[a].persona[b] = [clue(`confirma-${b}`, 'confirma', b,
       `${nameOf(a)} confirma que ${where}.`, `Yo le confirmo que ${where}.`)];
   }

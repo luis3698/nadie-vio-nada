@@ -10,13 +10,17 @@ export const LINES = {
 
 export const linesFor = (theme, id) => (theme?.guest?.id === id ? theme.guest.lines : LINES[id]);
 
+// Lo dice quien vio algo y aún no se anima: es la pista para soltarle un rumor.
+export const SHY = 'Algo noté esa noche, pero en frío no me sale. Si se hablara de donde yo andaba...';
+
 export function createScriptedEngine(theme) {
   return {
     interpret: async (question) => question,
-    speak: async ({ suspectId, facts, broke }) => {
+    speak: async ({ suspectId, facts, broke, shy }) => {
       const lines = linesFor(theme, suspectId);
       if (broke === true) return facts.map((f) => f.said).join(' ');
       if (broke === false) return lines.deny;
+      if (shy) return [lines.open, ...facts.map((f) => f.said), SHY].join(' ');
       if (!facts.length) return lines.none;
       return `${lines.open} ${facts.map((f) => f.said).join(' ')}`;
     },

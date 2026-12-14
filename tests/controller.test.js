@@ -67,6 +67,8 @@ test('el caso demo se gana con el motor de demo', async () => {
   const demo = generateCase(DEMO_SEED);
   const game = createGame(demo);
   const ctl = createController(game, createScriptedEngine());
+  const finder = SUSPECTS.map((s) => s.id).find((id) => demo.knowledge[id].trofeo.some((k) => k.id === 'rastro'));
+  assert.equal((await ctl.sow(finder, { object: 'guante', place: demo.whereabouts[finder][demo.theftSlot] })).ok, true);
   for (const s of SUSPECTS) {
     const r = await ctl.question(s.id, { topic: 'trofeo' });
     assert.equal(r.ok, true);

@@ -4,6 +4,10 @@ Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. La 
 
 Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ollama](https://ollama.com): sin claves, sin pagos y sin enviar tus preguntas a ningún servidor.
 
+## La regla que lo cambia todo
+
+Quien vio algo no lo suelta en frío: habla cuando le llega un rumor sobre el lugar donde estaba, o cuando ya se pilló a alguien mintiendo. Preguntar lo mismo a todos no sirve.
+
 ## Casos
 
 | # | Caso | Cómo se gana |
