@@ -1,27 +1,37 @@
 # 🦜 Nadie vio nada
 
-Juego de detectives en pixel art. La noche de la feria desapareció la Guacamaya de Oro y los seis sospechosos juran que no vieron nada. Interrógalos, pilla sus mentiras y acusa antes del amanecer.
+Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. La noche de la feria desapareció la Guacamaya de Oro y los seis sospechosos juran que no vieron nada. Interrógalos, pilla sus mentiras y acusa antes del amanecer.
 
 Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ollama](https://ollama.com): sin claves, sin pagos y sin enviar tus preguntas a ningún servidor.
 
+## El pueblo chismea
+
+Suelta un rumor y viajará de vecino en vecino. El culpable puede delatarse sabiendo algo que nadie le contó; pulsa **«¿Cómo lo sabe?»** para pillarlo. Cuidado: un vecino puede repetir algo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.
+
 ![El pueblo](docs/img/pueblo.jpg)
 
-| Título | Interrogatorio |
+| Un desliz | El tablero |
 |---|---|
-| ![Pantalla de título](docs/img/titulo.jpg) | ![Interrogatorio](docs/img/interrogatorio.jpg) |
+| ![Interrogatorio](docs/img/interrogatorio.jpg) | ![Tablero](docs/img/tablero.jpg) |
 
 ## Cómo se juega
 
 - Camina con las flechas o WASD, o toca el mapa. Con **E** o un toque hablas con quien tengas al lado.
 - Tienes **20 preguntas**. Las pistas quedan en la libreta.
+- Tienes **3 rumores** por caso. Visita a quien tenga un **!** en el mapa.
 - Muestra una pista a quien creas que miente.
 - Cada rasgo (ruana, gafas, mochila…) lo comparten dos personas: cruza lo que se vio con lo que se halló.
-- Acusa a una persona con una prueba física del robo. Solo hay una oportunidad.
+- Acusa a una persona con una prueba física del robo o con su desliz. Solo hay una oportunidad.
+- Ganas hasta 3 estrellas: resolver, usar 14 preguntas o menos y no alarmar del todo al culpable.
+
+## Casos
+
+Cinco casos encadenados: cada uno se abre al ganar el anterior. Por ahora está listo el primero, *La Guacamaya de Oro*; vienen sabotaje, fraude, desaparición y asesinato.
 
 | | Modo demo | Juego completo |
 |---|---|---|
 | Qué necesitas | Navegador y Python | Además, Ollama y un modelo |
-| Caso | Siempre el mismo | Nuevo en cada partida |
+| Caso 1 | Siempre el mismo | Nuevo en cada partida |
 | Preguntas | Botones | Lo que quieras escribir |
 
 ## Jugar en tu PC
@@ -76,7 +86,8 @@ npm test
 | Carpeta | Contenido |
 |---|---|
 | `js/case` | Generador de casos |
-| `js/game` | Reglas y turnos |
+| `js/game` | Reglas, turnos y progreso |
+| `js/rumor` | Motor del chisme |
 | `js/engines` | Motor de demo y motor de Ollama |
 | `js/ui` | Mapa, diálogos, libreta y sonido |
 
