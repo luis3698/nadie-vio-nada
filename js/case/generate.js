@@ -1,5 +1,5 @@
 import { createRng } from '../rng.js';
-import { SUSPECTS, SLOTS, TRAITS, suspectById } from '../data/village.js';
+import { SUSPECTS, SLOTS, TRAITS, suspectById, tidy } from '../data/village.js';
 import { THEMES } from '../data/themes.js';
 import { addChain } from './chain.js';
 
@@ -7,7 +7,8 @@ const PUBLIC_PLACES = ['plaza', 'panaderia', 'escuela', 'tienda', 'cafetal'];
 const ALIBI_PLACES = ['panaderia', 'escuela', 'tienda', 'cafetal'];
 
 // text: lo que queda en la libreta. said: cómo lo dice quien lo cuenta.
-const clue = (id, kind, about, text, said, proves = null) => ({ id, kind, about, text, said, proves });
+const clue = (id, kind, about, text, said, proves = null) =>
+  ({ id, kind, about, text: tidy(text), said: tidy(said), proves });
 
 export function generateCase(seed, caseId = 1) {
   const rng = createRng(seed);
@@ -73,7 +74,7 @@ export function generateCase(seed, caseId = 1) {
     },
   };
 
-  // Con cómplice: miente para cubrir al culpable y dicen haber estado juntos.
+  // Con cómplice: miente para cubrir al culpable y da su mismo lugar.
   const partner = theme.accomplice ? gossip : null;
   if (partner) {
     lies[partner] = {
@@ -84,16 +85,13 @@ export function generateCase(seed, caseId = 1) {
         `Está bien... no estábamos en ${placeName(culpritClaim)}. Me pidieron que lo dijera.`, culprit),
     };
   }
-  const together = (id) => (partner && (id === partner || id === culprit)
-    ? `, con ${nameOf(id === partner ? culprit : partner)}` : '');
-
   const knowledge = {};
   for (const id of ids) {
     const claimed = lies[id]?.claimedPlace ?? whereabouts[id][theftSlot];
     knowledge[id] = {
       coartada: clue(`coartada-${id}`, 'coartada', id,
-        `${nameOf(id)} dice que a las ${theftSlot} estaba en ${placeName(claimed)}${together(id)}.`,
-        `A las ${theftSlot} yo estaba en ${placeName(claimed)}${together(id)}.`),
+        `${nameOf(id)} dice que a las ${theftSlot} estaba en ${placeName(claimed)}.`,
+        `A las ${theftSlot} yo estaba en ${placeName(claimed)}.`),
       persona: {},
       trofeo: [],
       motivo: [],

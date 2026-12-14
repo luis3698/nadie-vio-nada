@@ -1,9 +1,10 @@
 // El chisme que ya corría: cada quien dice quién se lo contó y a qué hora.
 // Dos mienten: dicen haberlo oído antes de que su supuesta fuente lo supiera.
-import { suspectById } from '../data/village.js';
+import { suspectById, tidy } from '../data/village.js';
 
 const clock = (hour) => `${hour}:00 de la mañana`;
-const clue = (id, kind, about, text, said, proves = null) => ({ id, kind, about, text, said, proves });
+const clue = (id, kind, about, text, said, proves = null) =>
+  ({ id, kind, about, text: tidy(text), said: tidy(said), proves });
 
 export function addChain(caseData, rng, { herring, goat }) {
   const { culprit, network, lies, knowledge } = caseData;

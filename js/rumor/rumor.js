@@ -1,5 +1,5 @@
 import { spend, note } from '../game/state.js';
-import { suspectById } from '../data/village.js';
+import { suspectById, tidy } from '../data/village.js';
 import { deliver } from './spread.js';
 
 export const FALSE_MARK_COST = 3;
@@ -46,10 +46,11 @@ export function challenge(game, lineId) {
       text: `${name} sabía lo que solo le contaste a ${other}: se hablan a escondidas.`,
       said: 'Bueno... a veces hablamos. ¿Eso es delito?',
     };
+    fact.text = tidy(fact.text);
     note(game, [fact]);
-    result = { caught: true, explanation: `${name} se enreda: eso solo se lo dijiste a ${other}.`, facts: [fact] };
+    result = { caught: true, explanation: tidy(`${name} se enreda: eso solo se lo dijiste a ${other}.`), facts: [fact] };
   } else if (line.kind === 'eco') {
-    result.explanation = `${name} habla con ${suspectById(line.source).name}: fue quien se lo contó.`;
+    result.explanation = tidy(`${name} habla con ${suspectById(line.source).name}: fue quien se lo contó.`);
   }
   line.result = result;
   return result;

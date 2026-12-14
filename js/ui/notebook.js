@@ -1,4 +1,4 @@
-import { SUSPECTS, suspectById, wears } from '../data/village.js';
+import { SUSPECTS, suspectById, tidy, wears } from '../data/village.js';
 import { $, el, fill } from './dom.js';
 import { drawBoard } from './board.js';
 
@@ -6,7 +6,7 @@ export function openNotebook(game) {
   drawBoard($('#board'), $('#links'), game);
   const { theme, theftSlot, chain } = game.case;
   const talk = chain ? ` Corre el chisme de que fue ${suspectById(chain.goat).name}: averigua quién lo inventó.` : '';
-  $('#case-fact').textContent = theme.hook(theftSlot) + talk;
+  $('#case-fact').textContent = theme.hook(theftSlot) + tidy(talk);
   const clues = game.notebook.map((k) => el('li', k.text));
   $('#clues').replaceChildren(...(clues.length ? clues : [el('li', 'Todavía no hay pistas.')]));
   $('#suspects').replaceChildren(...SUSPECTS.map((s) => el('li', `${s.name}, ${s.role}: lleva ${wears(s)}.`)));

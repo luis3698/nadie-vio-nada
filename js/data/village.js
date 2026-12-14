@@ -38,5 +38,8 @@ export const RUMOR_OBJECTS = [
   { id: 'panuelo', name: 'un pañuelo' },
 ];
 
+// «La profe» a mitad de frase va en minúscula.
+export const tidy = (text) => text.replace(/(?<=[^.!?:]\s)La (?=profe|alcaldesa)/g, 'la ');
+
 export const wears = (suspect) => suspect.traits.map((t) => TRAITS[t].name).join(' y ');
 export const suspectById = (id) => SUSPECTS.find((s) => s.id === id);
