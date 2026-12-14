@@ -2,7 +2,7 @@ import { SLOTS, suspectById, placeName } from '../data/village.js';
 import { createGossip, advance, MAX_RUMORS } from '../rumor/spread.js';
 
 export function createGame(caseData, questions = 20) {
-  return { case: caseData, left: questions, notebook: [], gossip: createGossip(), over: false };
+  return { case: caseData, total: questions, left: questions, notebook: [], gossip: createGossip(), over: false };
 }
 
 export function spend(game) {
