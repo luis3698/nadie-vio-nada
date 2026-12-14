@@ -13,7 +13,8 @@ async function call(fetchFn, path, body) {
       ...(body && { method: 'POST', body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch {
+  } catch (error) {
+    if (error.name === 'TimeoutError') throw new Error('La IA tardó demasiado, inténtalo de nuevo');
     throw new Error('Ollama no responde');
   }
   if (response.status === 404 && body) throw new Error(`No está el modelo ${body.model}. Descárgalo con: ollama pull ${body.model}`);

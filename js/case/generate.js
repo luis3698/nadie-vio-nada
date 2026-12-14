@@ -25,6 +25,7 @@ export function generateCase(seed) {
   whereabouts[seer][theftSlot] = 'plaza'; // frente a la alcaldía
   whereabouts[denier][theftSlot] = culpritClaim;
   whereabouts[gossip][theftSlot] = herringTruth;
+  whereabouts[finder][theftSlot] = 'plaza'; // junto a quien vigilaba: se confirman
 
   const nameOf = (id) => suspectById(id).name;
   // Un rasgo se ve y el otro deja rastro: solo cruzándolos queda una persona.
@@ -86,6 +87,11 @@ export function generateCase(seed) {
   knowledge[denier].persona[culprit] = [denial(denier, culprit, culpritClaim)];
   knowledge[gossip].persona[herring] = [gossipDenial];
   knowledge[gossip].motivo = motives;
+  for (const [a, b] of [[seer, finder], [finder, seer]]) {
+    const where = `a las ${theftSlot} ${nameOf(b)} estaba en ${placeName('plaza')}`;
+    knowledge[a].persona[b] = [clue(`confirma-${b}`, 'confirma', b,
+      `${nameOf(a)} confirma que ${where}.`, `Yo le confirmo que ${where}.`)];
+  }
 
   // Red de confianza: un anillo (todos conectados) y una cuerda que lo cruza.
   const ring = rng.shuffle(ids);
