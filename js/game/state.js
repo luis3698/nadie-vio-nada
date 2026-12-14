@@ -1,15 +1,17 @@
 import { SLOTS, suspectById, placeName } from '../data/village.js';
+import { createGossip, advance, MAX_RUMORS } from '../rumor/spread.js';
 
 export function createGame(caseData, questions = 20) {
-  return { case: caseData, left: questions, notebook: [], over: false };
+  return { case: caseData, left: questions, notebook: [], gossip: createGossip(), over: false };
 }
 
-function spend(game) {
+export function spend(game) {
   if (game.left <= 0) throw new Error('No quedan preguntas');
   game.left -= 1;
+  advance(game);
 }
 
-function note(game, facts) {
+export function note(game, facts) {
   for (const fact of facts) {
     if (!game.notebook.some((k) => k.id === fact.id)) game.notebook.push(fact);
   }
@@ -25,7 +27,10 @@ export function ask(game, suspectId, topic, target) {
     trofeo: () => known.trofeo,
     motivo: () => known.motivo,
   };
-  const facts = byTopic[topic]?.() ?? [];
+  // Con el tercer rumor el culpable borra el rastro que aún no se haya visto.
+  const gone = game.gossip.alert >= MAX_RUMORS;
+  const facts = (byTopic[topic]?.() ?? [])
+    .filter((k) => !(gone && k.id === 'rastro' && !game.notebook.some((n) => n.id === 'rastro')));
   note(game, facts);
   return { facts };
 }
