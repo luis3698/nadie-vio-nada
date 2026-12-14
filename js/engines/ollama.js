@@ -1,6 +1,7 @@
 import { speakPrompt, classifyPrompt, topicsFor } from './prompts.js';
 import { SUSPECTS } from '../data/village.js';
 import { guard } from './guard.js';
+import { SHY } from './scripted.js';
 
 const API = 'http://localhost:11434/api';
 // La primera carga del modelo tardó 45 s en una GTX 1060.
@@ -67,7 +68,9 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       if (!topics.includes(topic)) return { topic: 'otro' };
       return ids.includes(target) ? { topic, target } : { topic };
     },
-    async speak({ suspectId, question, facts, broke }) {
+    async speak({ suspectId, question, facts, broke, shy }) {
+      // La frase que orienta al jugador la escribe el código.
+      if (shy) return [...facts.map((f) => f.said), SHY].join(' ');
       const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
       const text = await chat(messages, { options: { temperature: 0.7, num_predict: 160 } });
       if (!text) throw new Error('La IA respondió vacío');

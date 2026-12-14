@@ -43,8 +43,8 @@ export function createController(game, engine) {
       return turn(suspectId, async (draft) => {
         const fixed = BUTTONS[question.topic];
         const { topic, target } = fixed ? question : await engine.interpret(question);
-        const { facts } = ask(draft, suspectId, topic, target);
-        const text = await engine.speak({ suspectId, question: fixed ?? question, facts });
+        const { facts, shy } = ask(draft, suspectId, topic, target);
+        const text = await engine.speak({ suspectId, question: fixed ?? question, facts, shy });
         return { text, facts };
       });
     },

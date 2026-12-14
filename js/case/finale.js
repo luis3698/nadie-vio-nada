@@ -31,7 +31,8 @@ export function addPlaceClues(caseData, rng, { witness }) {
 // Tres rumores con la misma forma. El culpable sembró el que no es cierto.
 export function addRumors(caseData, rng, { herring, framed, denier }) {
   const { theme, whereabouts, theftSlot, hidingPlace, knowledge, culprit } = caseData;
-  const elsewhere = hidingPlace !== 'plaza' ? hidingPlace : rng.pick(PUBLIC.filter((p) => p !== 'plaza'));
+  const truth = whereabouts[framed][theftSlot];
+  const elsewhere = hidingPlace !== truth ? hidingPlace : rng.pick(PUBLIC.filter((p) => p !== truth));
   const seen = [
     { about: framed, place: elsewhere, thing: 'un frasco en la mano' },
     { about: herring, place: whereabouts[herring][theftSlot], thing: 'algo escondido bajo el brazo' },

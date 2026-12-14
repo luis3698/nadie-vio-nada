@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCase } from '../js/case/generate.js';
-import { createGame, ask, accuse } from '../js/game/state.js';
+import { createGame, ask, accuse, confront } from '../js/game/state.js';
 import { createController } from '../js/game/controller.js';
 import { sow, challenge } from '../js/rumor/rumor.js';
 import { starsFor } from '../js/game/progress.js';
@@ -115,6 +115,9 @@ test('con el rastro destruido aún se puede ganar', () => {
     const g = createGame(cs);
     for (const r of [R, R2, R3]) sow(g, cs.culprit, r);
     const seer = IDS.find((id) => cs.knowledge[id].trofeo.some((k) => k.id === 'avistamiento'));
+    const denier = IDS.find((id) => cs.knowledge[id].persona[cs.culprit]?.some((k) => k.kind === 'desmentido'));
+    ask(g, denier, 'persona', cs.culprit);
+    confront(g, cs.culprit, `desmentido-${cs.culprit}`);
     ask(g, seer, 'trofeo');
     assert.equal(accuse(g, cs.culprit, 'avistamiento').won, true, `seed ${seed}`);
     assert.ok(cs.lies[cs.culprit].breakers.includes(`desmentido-${cs.culprit}`));

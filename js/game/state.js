@@ -17,6 +17,19 @@ export function note(game, facts) {
   }
 }
 
+// Lo visto y lo hallado no se suelta en frío.
+const secret = (k) => k.id === 'avistamiento' || k.id === 'rastro' || k.kind === 'lugar';
+const CAUGHT = ['admision', 'complice', 'origen', 'desliz'];
+
+// Habla quien oye un rumor sobre donde estaba, o cuando ya se pilló a alguien mintiendo.
+function talkative(game, suspectId) {
+  if (game.notebook.some((k) => CAUGHT.includes(k.kind))) return true;
+  const { lies, whereabouts, theftSlot } = game.case;
+  const where = lies[suspectId]?.claimedPlace ?? whereabouts[suspectId][theftSlot];
+  const { heard, rumors } = game.gossip;
+  return (heard[suspectId] ?? []).some((id) => rumors.find((r) => r.id === id).place === where);
+}
+
 export function ask(game, suspectId, topic, target) {
   spend(game);
   const known = game.case.knowledge[suspectId];
@@ -34,10 +47,12 @@ export function ask(game, suspectId, topic, target) {
   };
   // Con el tercer rumor el culpable borra el rastro que aún no se haya visto.
   const gone = game.gossip.alert >= MAX_RUMORS;
-  const facts = (byTopic[topic]?.() ?? [])
-    .filter((k) => !(gone && k.id === 'rastro' && !game.notebook.some((n) => n.id === 'rastro')));
+  const noted = (k) => game.notebook.some((n) => n.id === k.id);
+  const all = (byTopic[topic]?.() ?? []).filter((k) => !(gone && k.id === 'rastro' && !noted(k)));
+  const loose = talkative(game, suspectId);
+  const facts = all.filter((k) => loose || !secret(k) || noted(k));
   note(game, facts);
-  return { facts };
+  return { facts, shy: facts.length < all.length };
 }
 
 export function confront(game, suspectId, clueId) {

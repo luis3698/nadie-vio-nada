@@ -1,3 +1,4 @@
+import { sow } from '../js/rumor/rumor.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCase } from '../js/case/generate.js';
@@ -13,6 +14,9 @@ const holder = (pred) => {
 };
 const finder = holder((k) => k.id === 'rastro');
 const innocent = SUSPECTS.map((s) => s.id).find((id) => id !== c.culprit);
+
+// El testigo habla cuando le llega un rumor sobre donde estaba.
+const loosen = (g) => sow(g, finder, { object: 'guante', place: c.whereabouts[finder][c.theftSlot] });
 
 test('preguntar resta una y anota', () => {
   const g = createGame(c);
@@ -30,6 +34,7 @@ test('tema otro resta una y no anota', () => {
 
 test('pista repetida no se duplica', () => {
   const g = createGame(c);
+  loosen(g);
   ask(g, finder, 'trofeo');
   const size = g.notebook.length;
   ask(g, finder, 'trofeo');
@@ -38,6 +43,7 @@ test('pista repetida no se duplica', () => {
 
 test('confrontar con la pista correcta anota la admisión', () => {
   const g = createGame(c);
+  loosen(g);
   ask(g, finder, 'trofeo');
   const result = confront(g, c.culprit, 'rastro');
   assert.equal(result.broke, true);
@@ -67,6 +73,7 @@ test('sin preguntas, ask lanza Error', () => {
 
 test('gana solo con culpable y prueba', () => {
   const g = createGame(c);
+  loosen(g);
   ask(g, finder, 'trofeo');
   assert.equal(accuse(g, c.culprit, 'rastro').won, true);
   assert.equal(g.over, true);
@@ -74,6 +81,7 @@ test('gana solo con culpable y prueba', () => {
 
 test('persona equivocada o pista que no prueba, pierde', () => {
   const g = createGame(c);
+  loosen(g);
   ask(g, finder, 'trofeo');
   ask(g, c.culprit, 'coartada');
   assert.equal(accuse(g, innocent, 'rastro').won, false);

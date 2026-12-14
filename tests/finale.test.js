@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCase } from '../js/case/generate.js';
-import { createGame, ask, accuse } from '../js/game/state.js';
+import { createGame, ask, confront, accuse } from '../js/game/state.js';
 import { createController } from '../js/game/controller.js';
 import { createScriptedEngine } from '../js/engines/scripted.js';
 import { guard } from '../js/engines/guard.js';
@@ -15,6 +15,14 @@ import { CASES } from '../js/data/cases.js';
 const IDS = castOf(THEMES[1]).map((s) => s.id);
 const many = (caseId, n = 1000) => Array.from({ length: n }, (_, seed) => generateCase(seed, caseId));
 const askAll = (g, topic) => IDS.forEach((id) => ask(g, id, topic));
+// La vía sin rumores: un testigo desmiente al culpable y las lenguas se sueltan.
+const catchLie = (g) => {
+  const c = g.case;
+  const denier = IDS.find((id) => c.knowledge[id].persona[c.culprit]?.some((k) => k.kind === 'desmentido'));
+  ask(g, denier, 'persona', c.culprit);
+  confront(g, c.culprit, `desmentido-${c.culprit}`);
+};
+
 
 test('los cinco casos están listos', () => {
   assert.ok(CASES.every((c) => c.ready && c.demoSeed >= 0));
@@ -53,6 +61,7 @@ test('para encontrar a la profe hacen falta responsable, prueba y lugar', () => 
   const wrong = Object.keys(THEMES[4].places).find((p) => p !== c.hidingPlace);
   const play = (suspect, place) => {
     const g = createGame(c);
+    catchLie(g);
     askAll(g, 'trofeo');
     return accuse(g, suspect, 'avistamiento', { place }).won;
   };
@@ -91,6 +100,7 @@ test('para ganar el asesinato hacen falta culpable, prueba y rumor falso', () =>
   const truthful = ['rumor-a', 'rumor-b', 'rumor-c'].find((id) => id !== c.falseRumor);
   const play = (rumor) => {
     const g = createGame(c);
+    catchLie(g);
     askAll(g, 'trofeo');
     askAll(g, 'chisme');
     return accuse(g, c.culprit, 'avistamiento', { rumor }).won;
@@ -111,6 +121,9 @@ test('las demos de los casos 4 y 5 se pueden ganar', async () => {
     const c = generateCase(meta.demoSeed, meta.id);
     const g = createGame(c);
     const ctl = createController(g, createScriptedEngine(c.theme));
+    const denier = IDS.find((id) => c.knowledge[id].persona[c.culprit]?.some((k) => k.kind === 'desmentido'));
+    await ctl.question(denier, { topic: 'persona', target: c.culprit });
+    await ctl.show(c.culprit, `desmentido-${c.culprit}`);
     for (const id of IDS) await ctl.question(id, { topic: 'trofeo' });
     if (meta.id === 5) for (const id of IDS.slice(0, 3)) await ctl.question(id, { topic: 'chisme' });
     for (const id of IDS.slice(3)) if (meta.id === 5) await ctl.question(id, { topic: 'chisme' });
