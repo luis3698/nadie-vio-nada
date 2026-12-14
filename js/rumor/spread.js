@@ -66,7 +66,8 @@ export function deliver(game, who, rumor, from = null) {
 
   const line = {
     id: `l${gossip.lines.length + 1}`, who, from, source, rumorId: rumor.id, kind,
-    text: lineFor(who, kind, rumorText(caseData.theme, rumor), extra), seen: false, result: null,
+    text: lineFor(who, kind, rumorText(caseData.theme, rumor), extra,
+      caseData.theme.guest?.id === who ? caseData.theme.guest.lines.open : undefined), seen: false, result: null,
   };
   gossip.lines.push(line);
   return line;

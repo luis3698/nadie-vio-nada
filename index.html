@@ -16,7 +16,7 @@
       <canvas id="cast" width="144" height="24" aria-hidden="true"></canvas>
       <p>En La Cumbre nadie vio nada, pero todos hablan. Pregunta, siembra rumores y acusa antes del amanecer.</p>
       <button id="play-demo">Jugar la demo</button>
-      <p class="hint">Tres casos jugables de cinco. Lo que digas correrá por el pueblo.</p>
+      <p class="hint">Cinco casos. Lo que digas correrá por el pueblo.</p>
       <div class="box">
         <h2>Juego completo con IA</h2>
         <p id="ai-status">Buscando Ollama…</p>
@@ -85,6 +85,7 @@
       </form>
       <div id="chain-ask" class="row" hidden>
         <button data-topic="fuente">¿Quién le contó el chisme?</button>
+        <button data-topic="chisme">¿Qué se anda diciendo?</button>
       </div>
       <div class="row">
         <span>Rumor: hallaron</span>
@@ -115,6 +116,8 @@
       <label>Culpable <select id="suspect"></select></label>
       <label id="partner-row" hidden>Cómplice <select id="suspect2"></select></label>
       <label>Prueba <select id="proof"></select></label>
+      <label id="place-row" hidden>¿Dónde está? <select id="place"></select></label>
+      <label id="rumor-row" hidden>El rumor falso <select id="false-rumor"></select></label>
       <button id="confirm-accuse">Acusar ahora</button>
     </dialog>
 

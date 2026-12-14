@@ -8,11 +8,13 @@ export const LINES = {
   alcaldesa: { open: 'En honor a la verdad, declaro:', none: 'La administración no tiene información al respecto.', deny: 'Rechazo categóricamente esa insinuación.', fail: 'Permítame consultar con mi despacho.' },
 };
 
-export function createScriptedEngine() {
+export const linesFor = (theme, id) => (theme?.guest?.id === id ? theme.guest.lines : LINES[id]);
+
+export function createScriptedEngine(theme) {
   return {
     interpret: async (question) => question,
     speak: async ({ suspectId, facts, broke }) => {
-      const lines = LINES[suspectId];
+      const lines = linesFor(theme, suspectId);
       if (broke === true) return facts.map((f) => f.said).join(' ');
       if (broke === false) return lines.deny;
       if (!facts.length) return lines.none;

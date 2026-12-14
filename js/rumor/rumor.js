@@ -1,5 +1,5 @@
 import { spend, note } from '../game/state.js';
-import { suspectById, tidy } from '../data/village.js';
+import { personOf, tidy } from '../data/village.js';
 import { deliver } from './spread.js';
 
 export const FALSE_MARK_COST = 3;
@@ -23,6 +23,7 @@ export function challenge(game, lineId) {
   if (!line) throw new Error('Esa frase no existe');
   if (line.result) return line.result;
   spend(game);
+  const suspectById = (id) => personOf(game.case.theme, id);
   const name = suspectById(line.who).name;
   // Acusar en falso ofende: cuesta caro.
   if (!['desliz', 'complice'].includes(line.kind)) {

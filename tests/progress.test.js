@@ -8,9 +8,9 @@ const memory = (initial) => {
   return { getItem: () => value, setItem: (_, v) => { value = v; }, removeItem: () => { value = null; } };
 };
 
-test('hay cinco casos y los tres primeros están listos', () => {
+test('hay cinco casos y los cinco están listos', () => {
   assert.deepEqual(CASES.map((c) => c.id), [1, 2, 3, 4, 5]);
-  assert.deepEqual(CASES.map((c) => c.ready), [true, true, true, false, false]);
+  assert.deepEqual(CASES.map((c) => c.ready), [true, true, true, true, true]);
 });
 
 test('al empezar solo el 1 está abierto y ganar abre el siguiente', () => {

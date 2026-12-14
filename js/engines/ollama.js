@@ -28,6 +28,7 @@ export async function listModels(fetchFn = fetch) {
 }
 
 const WHO_TOLD = /qui[eé]n(es)?\b.{0,30}(cont[óo]|dijo|chisme|cuento)/i;
+const WHAT_SAID = /qu[eé]\b.{0,30}(se (anda )?dic|dicen|rumor|chisme)/i;
 const clean = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
 
 export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fetch(...args) }) {
@@ -44,6 +45,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
     async interpret(question) {
       // La pregunta clave de la cadena no se deja al azar del modelo.
       if (caseData.theme.chain && WHO_TOLD.test(question)) return { topic: 'fuente' };
+      if (caseData.theme.frame && WHAT_SAID.test(question)) return { topic: 'chisme' };
       const ids = SUSPECTS.map((s) => s.id);
       const topics = topicsFor(caseData.theme);
       const format = {
@@ -67,7 +69,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
       const text = await chat(messages, { options: { temperature: 0.7, num_predict: 160 } });
       if (!text) throw new Error('La IA respondió vacío');
-      return guard(suspectId, facts, text, question);
+      return guard(suspectId, facts, text, question, caseData.theme);
     },
   };
 }

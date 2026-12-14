@@ -1,7 +1,6 @@
-import { SUSPECTS, suspectById } from '../data/village.js';
+import { castOf } from '../data/village.js';
 import { drawPerson } from './sprites.js';
 
-const short = (id) => suspectById(id).name.split(' ').pop();
 
 // Solo se ven los lazos por los que ya se ha visto correr un chisme.
 export function knownLinks(game) {
@@ -16,11 +15,13 @@ export function knownLinks(game) {
 
 export function drawBoard(canvas, caption, game) {
   const ctx = canvas.getContext('2d');
+  const cast = castOf(game.case.theme);
+  const short = (id) => cast.find((s) => s.id === id).name.split(' ').pop();
   const spot = (i) => [
     Math.round(120 + 85 * Math.cos((i / 6) * 2 * Math.PI - Math.PI / 2)),
     Math.round(84 + 62 * Math.sin((i / 6) * 2 * Math.PI - Math.PI / 2)),
   ];
-  const at = Object.fromEntries(SUSPECTS.map((s, i) => [s.id, spot(i)]));
+  const at = Object.fromEntries(cast.map((s, i) => [s.id, spot(i)]));
   ctx.fillStyle = '#8a5a3b';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -34,7 +35,7 @@ export function drawBoard(canvas, caption, game) {
   }
   ctx.font = '8px monospace';
   ctx.textAlign = 'center';
-  for (const s of SUSPECTS) {
+  for (const s of cast) {
     const [x, y] = at[s.id];
     ctx.fillStyle = '#f2e6c9';
     ctx.fillRect(x - 10, y - 11, 20, 22);

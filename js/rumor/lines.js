@@ -15,5 +15,5 @@ const BECAUSE = {
   doble: (first) => `primero me llegó lo de ${first} y ahora esto`,
 };
 
-export const lineFor = (who, kind, rumorText, extra) =>
-  `${OPEN[who]} ¿que hallaron ${rumorText}? Raro, porque ${BECAUSE[kind](extra)}.`;
+export const lineFor = (who, kind, rumorText, extra, open = OPEN[who]) =>
+  `${open} ¿que hallaron ${rumorText}? Raro, porque ${BECAUSE[kind](extra)}.`;

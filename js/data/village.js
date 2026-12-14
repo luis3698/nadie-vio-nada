@@ -38,6 +38,10 @@ export const RUMOR_OBJECTS = [
   { id: 'panuelo', name: 'un pañuelo' },
 ];
 
+// Algunos casos cambian a un vecino por un invitado; conserva su id y su puesto en el mapa.
+export const castOf = (theme) => SUSPECTS.map((s) => (theme.guest?.id === s.id ? { ...s, ...theme.guest } : s));
+export const personOf = (theme, id) => castOf(theme).find((s) => s.id === id);
+
 // «La profe» a mitad de frase va en minúscula.
 export const tidy = (text) => text.replace(/(?<=[^.!?:]\s)La (?=profe|alcaldesa)/g, 'la ');
 
