@@ -1,0 +1,8 @@
+{
+  "name": "nadie-vio-nada",
+  "version": "1.0.0",
+  "description": "Juego de detectives pixelado con interrogatorio por IA local",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

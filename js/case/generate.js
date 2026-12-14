@@ -1,0 +1,79 @@
+import { createRng } from '../rng.js';
+import { SUSPECTS, SLOTS, MOTIVES, suspectById, placeName } from '../data/village.js';
+
+const PUBLIC_PLACES = ['plaza', 'panaderia', 'escuela', 'tienda', 'cafetal'];
+const ALIBI_PLACES = ['panaderia', 'escuela', 'tienda', 'cafetal'];
+
+const clue = (id, kind, about, text, proves = null) => ({ id, kind, about, text, proves });
+
+export function generateCase(seed) {
+  const rng = createRng(seed);
+  const ids = SUSPECTS.map((s) => s.id);
+  const [culprit, herring, seer, finder, denier, gossip] = rng.shuffle(ids);
+  const theftSlot = rng.pick(SLOTS.slice(1));
+  const hidingPlace = rng.pick(PUBLIC_PLACES);
+  const motive = rng.pick(MOTIVES);
+  const [culpritClaim, herringTruth, herringClaim] = rng.shuffle(ALIBI_PLACES);
+
+  const whereabouts = {};
+  for (const id of ids) {
+    whereabouts[id] = Object.fromEntries(SLOTS.map((slot) => [slot, rng.pick(PUBLIC_PLACES)]));
+  }
+  Object.assign(whereabouts[culprit], { [theftSlot]: 'alcaldia' });
+  whereabouts[herring][theftSlot] = herringTruth;
+  whereabouts[seer][theftSlot] = 'plaza'; // frente a la alcaldía
+  whereabouts[denier][theftSlot] = culpritClaim;
+  whereabouts[gossip][theftSlot] = herringTruth;
+
+  const nameOf = (id) => suspectById(id).name;
+  const guilty = suspectById(culprit);
+
+  const sighting = clue('avistamiento', 'avistamiento', culprit,
+    `A las ${theftSlot}, ${nameOf(seer)} vio entrar a la alcaldía a alguien con ${guilty.item}.`, culprit);
+  const trace = clue('rastro', 'rastro', culprit,
+    `${nameOf(finder)} encontró ${guilty.trace} junto a la vitrina vacía.`, culprit);
+  const denial = (witness, liar, claimed) => clue(`desmentido-${liar}`, 'desmentido', liar,
+    `${nameOf(witness)} asegura que a las ${theftSlot} ${nameOf(liar)} no estaba en ${placeName(claimed)}.`);
+  const gossipDenial = clue(`desmentido-${herring}`, 'desmentido', herring,
+    `${nameOf(gossip)} vio a ${nameOf(herring)} a las ${theftSlot} en ${placeName(herringTruth)}, no en ${placeName(herringClaim)}.`);
+  // Dos motivos, el real y uno de despiste: el motivo nunca señala a una sola persona.
+  const decoy = rng.pick(MOTIVES.filter((m) => m.id !== motive.id));
+  const motiveClue = (id, m) => clue(`motivo-${id}`, 'motivo', id,
+    `Según ${nameOf(gossip)}, ${nameOf(id)} ${m.text}.`);
+  const motives = rng.shuffle([motiveClue(culprit, motive), motiveClue(herring, decoy)]);
+
+  const admission = (id, text) => clue(`admision-${id}`, 'admision', id, text);
+  const lies = {
+    [culprit]: {
+      slot: theftSlot, claimedPlace: culpritClaim, truePlace: 'alcaldia',
+      breakers: ['desmentido-' + culprit, 'avistamiento', 'rastro'],
+      admission: admission(culprit, `${nameOf(culprit)} reconoce que mintió: no estuvo en ${placeName(culpritClaim)}.`),
+    },
+    [herring]: {
+      slot: theftSlot, claimedPlace: herringClaim, truePlace: herringTruth,
+      breakers: ['desmentido-' + herring],
+      admission: admission(herring,
+        `${nameOf(herring)} confiesa que estaba en ${placeName(herringTruth)}: ${suspectById(herring).secret}.`),
+    },
+  };
+
+  const knowledge = {};
+  for (const id of ids) {
+    const claimed = lies[id]?.claimedPlace ?? whereabouts[id][theftSlot];
+    knowledge[id] = {
+      coartada: clue(`coartada-${id}`, 'coartada', id,
+        `${nameOf(id)} dice que a las ${theftSlot} estaba en ${placeName(claimed)}.`),
+      persona: {},
+      trofeo: [],
+      motivo: [],
+    };
+  }
+  knowledge[seer].persona[culprit] = [sighting];
+  knowledge[seer].trofeo = [sighting];
+  knowledge[finder].trofeo = [trace];
+  knowledge[denier].persona[culprit] = [denial(denier, culprit, culpritClaim)];
+  knowledge[gossip].persona[herring] = [gossipDenial];
+  knowledge[gossip].motivo = motives;
+
+  return { seed, culprit, theftSlot, hidingPlace, motive, whereabouts, lies, knowledge };
+}
