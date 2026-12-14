@@ -1,0 +1,38 @@
+:root { --night: #1a1c2c; --panel: #29366f; --ink: #f4f4f4; --soft: #b8c2d6; --gold: #ffcd75; --red: #b13e53; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.5 "Cascadia Mono", Consolas, ui-monospace, monospace; }
+main { max-width: 680px; margin: 0 auto; padding: 12px; }
+h1 { font-size: clamp(28px, 8vw, 48px); color: var(--gold); margin: 8px 0; text-shadow: 4px 4px 0 var(--red); text-transform: uppercase; }
+h2 { font-size: 18px; margin: 4px 0; color: var(--gold); }
+h3 { font-size: 16px; margin: 12px 0 4px; color: var(--gold); }
+canvas { image-rendering: pixelated; display: block; }
+button, select, input { font: inherit; color: var(--ink); background: var(--panel); border: 2px solid var(--ink); padding: 8px 12px; border-radius: 0; max-width: 100%; }
+button { cursor: pointer; box-shadow: 3px 3px 0 #000; }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+button:hover:not(:disabled) { background: var(--red); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.screen { text-align: center; }
+.kicker, .hint { color: var(--soft); font-size: 14px; }
+.box { border: 2px solid var(--panel); padding: 12px; margin-top: 24px; display: grid; gap: 8px; justify-items: center; }
+#cast { width: min(100%, 432px); margin: 8px auto; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#map { width: 100%; border: 4px solid #000; touch-action: manipulation; }
+#people { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#people button { font-size: 13px; padding: 4px 8px; }
+dialog { width: min(640px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; background: var(--night); color: var(--ink); border: 4px solid var(--ink); padding: 12px; }
+dialog::backdrop { background: rgb(0 0 0 / .7); }
+.who { display: flex; gap: 12px; align-items: center; }
+.who .close { margin-left: auto; }
+#portrait { width: 60px; height: 80px; flex: none; background: var(--panel); }
+.who p { margin: 0; }
+#log { height: 200px; overflow: auto; border: 2px solid var(--panel); padding: 8px; margin: 8px 0; overflow-wrap: anywhere; }
+#log p { margin: 0 0 8px; }
+#log .you { color: var(--soft); }
+#log .note { color: var(--gold); font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.row input, #evidence { flex: 1 1 200px; min-width: 0; }
+#accuse label { display: grid; margin: 8px 0; }
+ul, ol { text-align: left; padding-left: 20px; }
+li { margin-bottom: 6px; }
