@@ -1,5 +1,5 @@
 import { createRng } from '../rng.js';
-import { SUSPECTS, SLOTS, MOTIVES, TRAITS, suspectById, placeName } from '../data/village.js';
+import { SUSPECTS, SLOTS, MOTIVES, TRAITS, DETAILS, suspectById, placeName } from '../data/village.js';
 
 const PUBLIC_PLACES = ['plaza', 'panaderia', 'escuela', 'tienda', 'cafetal'];
 const ALIBI_PLACES = ['panaderia', 'escuela', 'tienda', 'cafetal'];
@@ -87,5 +87,13 @@ export function generateCase(seed) {
   knowledge[gossip].persona[herring] = [gossipDenial];
   knowledge[gossip].motivo = motives;
 
-  return { seed, culprit, theftSlot, hidingPlace, motive, whereabouts, lies, knowledge };
+  // Red de confianza: un anillo (todos conectados) y una cuerda que lo cruza.
+  const ring = rng.shuffle(ids);
+  const network = Object.fromEntries(ids.map((id) => [id, []]));
+  const link = (a, b) => { network[a].push(b); network[b].push(a); };
+  ring.forEach((id, i) => link(id, ring[(i + 1) % ring.length]));
+  link(ring[0], ring[2 + rng.int(3)]);
+  const detail = rng.pick(DETAILS);
+
+  return { seed, culprit, theftSlot, hidingPlace, motive, whereabouts, lies, knowledge, network, detail };
 }
