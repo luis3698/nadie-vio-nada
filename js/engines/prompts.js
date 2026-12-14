@@ -14,7 +14,7 @@ export function speakPrompt(caseData, suspectId, facts, broke) {
   if (facts.length) {
     lines.push('Di esto, con tus palabras y sin cambiar ningún dato:', ...facts.map((f) => `- ${f.said}`));
   } else {
-    lines.push('No sabes nada útil sobre lo que te preguntan: dilo a tu manera.');
+    lines.push('No sabes nada útil sobre esto. Responde con UNA frase corta y evasiva, sin nombrar personas, objetos, ropa, lugares ni el trofeo.');
   }
   if (broke === true) lines.push('Te acaban de pillar en una mentira: admítelo con vergüenza.');
   if (broke === false) lines.push('Te muestran una pista que no te desmiente: defiéndete.');
@@ -28,9 +28,9 @@ export function classifyPrompt(question) {
   const system = [
     'Clasifica la pregunta de un detective. Responde solo JSON.',
     'coartada: dónde estaba o qué hacía la persona interrogada.',
-    'persona: qué sabe o vio sobre otra persona (pon su id en target).',
+    'persona: cualquier pregunta sobre alguien de la lista, por su nombre u oficio (pon su id en target).',
     'trofeo: el robo, la Guacamaya, la alcaldía o si vio algo raro.',
-    'motivo: quién querría robarlo o por qué.',
+    'motivo: quién querría, tendría razones o ganaría algo robando, aunque se mencione el trofeo.',
     'otro: saludos, amenazas o cualquier otra cosa.',
     `Personas: ${people}.`,
   ].join('\n');

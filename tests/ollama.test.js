@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generateCase } from '../js/case/generate.js';
 import { listModels, createOllamaEngine } from '../js/engines/ollama.js';
 import { speakPrompt } from '../js/engines/prompts.js';
+import { LINES } from '../js/engines/scripted.js';
 
 const c = generateCase(11);
 const calls = [];
@@ -69,4 +70,32 @@ test('sin conexión: Ollama no responde', async () => {
 test('listModels devuelve los nombres', async () => {
   const fetchFn = async () => ({ ok: true, status: 200, json: async () => ({ models: [{ name: 'a:1' }, { name: 'b:2' }] }) });
   assert.deepEqual(await listModels(fetchFn), ['a:1', 'b:2']);
+});
+
+test('warmUp carga el modelo sin mensajes', async () => {
+  calls.length = 0;
+  await engine(reply('')).warmUp();
+  assert.deepEqual(calls[0].body.messages, []);
+  assert.equal(calls[0].body.model, 'nemotron-3-nano:4b');
+});
+
+test('una confesión improvisada se reemplaza', async () => {
+  for (const line of ['No sé quién lo quiere, pero si se fue, lo hice yo.', 'Fui yo, qué pena.', 'Yo me la llevé.']) {
+    const text = await engine(reply(line)).speak({ suspectId: 'musico', question: 'x', facts: [] });
+    assert.equal(text, LINES.musico.none);
+  }
+});
+
+test('sin pista que contar, no se admiten nombres, rasgos ni lugares inventados', async () => {
+  for (const line of ['Fue el viejo del sombrero.', 'Pregúntele a Wilmer.', 'La vi en la tienda.']) {
+    const text = await engine(reply(line)).speak({ suspectId: 'panadera', question: 'x', facts: [] });
+    assert.equal(text, LINES.panadera.none);
+  }
+  assert.equal(await engine(reply('No sé nada, mija.')).speak({ suspectId: 'panadera', question: 'x', facts: [] }), 'No sé nada, mija.');
+});
+
+test('con pista, una confesión añadida deja solo la pista', async () => {
+  const fact = c.knowledge.musico.coartada;
+  const text = await engine(reply('Estaba por ahí, y la verdad fui yo.')).speak({ suspectId: 'musico', question: 'x', facts: [fact] });
+  assert.equal(text, fact.said);
 });
