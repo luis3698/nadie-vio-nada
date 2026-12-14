@@ -1,4 +1,5 @@
 import { ask, confront } from './state.js';
+import { sow, challenge } from '../rumor/rumor.js';
 import { LINES } from '../engines/scripted.js';
 
 export const DEMO_SEED = 2026;
@@ -13,11 +14,12 @@ export function createController(game, engine) {
     if (game.over || game.left <= 0) return { ok: false, text: '', facts: [], error: 'sin-preguntas' };
     busy = true;
     try {
-      const draft = { ...game, notebook: [...game.notebook] };
-      const { text, facts, broke } = await act(draft);
+      const draft = { ...game, notebook: [...game.notebook], gossip: structuredClone(game.gossip) };
+      const { text, facts, broke, caught } = await act(draft);
       game.left = draft.left;
       game.notebook = draft.notebook;
-      return { ok: true, text, facts, broke };
+      game.gossip = draft.gossip;
+      return { ok: true, text, facts, broke, caught };
     } catch (error) {
       return { ok: false, text: LINES[suspectId].fail, facts: [], error: error.message };
     } finally {
@@ -37,6 +39,19 @@ export function createController(game, engine) {
         const { facts } = ask(draft, suspectId, topic, target);
         const text = await engine.speak({ suspectId, question, facts });
         return { text, facts };
+      });
+    },
+    sow(suspectId, rumor) {
+      return turn(suspectId, async (draft) => {
+        const line = sow(draft, suspectId, rumor);
+        return { text: line.text, facts: [] };
+      });
+    },
+    challenge(lineId) {
+      const who = game.gossip.lines.find((l) => l.id === lineId)?.who;
+      return turn(who, async (draft) => {
+        const { explanation, facts, caught } = challenge(draft, lineId);
+        return { text: explanation, facts, caught };
       });
     },
     show(suspectId, clueId) {
