@@ -5,6 +5,8 @@ export function createGame(caseData, questions = caseData.theme.questions ?? 20)
   return { case: caseData, total: questions, left: questions, notebook: [], gossip: createGossip(), over: false };
 }
 
+export const outOfTime = (game) => game.left <= 0 && !game.over;
+
 export function spend(game) {
   if (game.left <= 0) throw new Error('No quedan preguntas');
   game.left -= 1;

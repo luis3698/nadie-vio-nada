@@ -55,9 +55,18 @@ export function createTalk({ onChange }) {
     $('#sow').disabled = blocked || game.gossip.left <= 0;
   }
 
+  // Gesto de quien acaba de ser pillado.
+  function shake() {
+    const face = $('#portrait');
+    face.classList.remove('shake');
+    void face.offsetWidth; // reinicia la animación
+    face.classList.add('shake');
+  }
+
   // you: lo que dice el jugador. onOk: qué añadir a la conversación si salió bien.
   async function send(you, run, onOk) {
     const active = session;
+    if (active.game.over) return;
     const who = current;
     if (active.waiting) return;
     active.waiting = who;
@@ -70,6 +79,7 @@ export function createTalk({ onChange }) {
     active.waiting = null;
     if (active !== session) return; // el jugador ya empezó otra partida
     if (result.ok) {
+      if (result.caught) shake();
       onOk(result, lines, who);
       for (const k of active.game.notebook.slice(known)) lines.push(['note', `Anotado: ${k.text}`]);
     } else {
@@ -88,6 +98,15 @@ export function createTalk({ onChange }) {
     play(result.facts.length ? 'clue' : 'talk');
   };
 
+  // Marca por quién ya se le preguntó a cada persona.
+  function fillAbout() {
+    const asked = session.asked[current] ?? new Set();
+    const chosen = $('#about').value;
+    fill($('#about'), cast().filter((s) => s.id !== current)
+      .map((s) => [s.id, asked.has(s.id) ? `✓ ${s.name}` : s.name]));
+    if (chosen && chosen !== current) $('#about').value = chosen;
+  }
+
   const askTopic = (label, input) => send(label, (who) => session.controller.question(who, input), reply);
 
   for (const button of box.querySelectorAll('[data-topic]')) {
@@ -95,7 +114,9 @@ export function createTalk({ onChange }) {
   }
   $('#ask-about').addEventListener('click', () => {
     const target = $('#about').value;
+    (session.asked[current] ??= new Set()).add(target);
     askTopic(`¿Qué sabe de ${person(target).name}?`, { topic: 'persona', target });
+    fillAbout();
   });
   $('#free-ask').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -118,7 +139,7 @@ export function createTalk({ onChange }) {
 
   return {
     start(game, controller, mode) {
-      session = { game, controller, mode, logs: {}, waiting: null };
+      session = { game, controller, mode, logs: {}, asked: {}, waiting: null };
       current = null;
       $('#demo-asks').hidden = mode !== 'demo';
       $('#free-ask').hidden = mode === 'demo';
@@ -138,7 +159,9 @@ export function createTalk({ onChange }) {
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawPerson(ctx, who.traits, who.color, 0, 0);
-      fill($('#about'), cast().filter((s) => s.id !== id).map((s) => [s.id, s.name]));
+      $('#about').value = '';
+      fillAbout();
+      $('#about').selectedIndex = 0;
       pull(id);
       paint();
       box.showModal();

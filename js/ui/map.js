@@ -18,6 +18,9 @@ export const SPOTS = {
   tendero: [3, 9], caficultor: [13, 11], musico: [7, 7],
 };
 
+// Cada vecino respira en un compás distinto.
+const SUSPECTS_BEAT = Object.fromEntries(Object.keys(SPOTS).map((id, i) => [id, i]));
+
 const inside = (x, y, [rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh;
 
 function walkable(x, y) {
@@ -50,6 +53,8 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
   let player = [10, 12];
   let route = [];
   let goal = null;
+  let stride = 0;
+  let beat = 0; // hace respirar a los vecinos y saltar el aviso
   let theme = THEMES[1];
 
   function draw() {
@@ -101,20 +106,31 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
 
     for (const s of castOf(theme)) {
       const [x, y] = SPOTS[s.id];
-      drawPerson(ctx, s.traits, s.color, x * T + 2, y * T);
+      const hop = hasNews(s.id) ? beat % 2 * 2 : 0;
+      drawPerson(ctx, s.traits, s.color, x * T + 2, y * T - (beat % 8 === SUSPECTS_BEAT[s.id] ? 1 : 0));
       if (hasNews(s.id)) {
         ctx.fillStyle = '#b13e53';
-        ctx.fillRect(x * T + 11, y * T - 9, 7, 11);
+        ctx.fillRect(x * T + 11, y * T - 9 - hop, 7, 11);
         ctx.fillStyle = '#f4f4f4';
-        ctx.fillRect(x * T + 14, y * T - 7, 1, 4);
-        ctx.fillRect(x * T + 14, y * T - 1, 1, 1);
+        ctx.fillRect(x * T + 14, y * T - 7 - hop, 1, 4);
+        ctx.fillRect(x * T + 14, y * T - 1 - hop, 1, 1);
       }
       if (near(...player, s.id)) {
         ctx.fillStyle = '#ffcd75';
         ctx.fillRect(x * T + 6, y * T - 7, 4, 4);
       }
     }
-    drawPerson(ctx, ['detective'], '#73413c', player[0] * T + 2, player[1] * T);
+    drawPerson(ctx, ['detective'], '#73413c', player[0] * T + 2, player[1] * T, stride);
+  }
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    setInterval(() => {
+      if (isPaused()) return;
+      beat += 1;
+      if (!route.length) stride = 0;
+      draw();
+    }, 320);
   }
 
   function arrive() {
@@ -128,6 +144,7 @@ export function createMap(canvas, { onTalk, onStep, isPaused, hasNews }) {
   setInterval(() => {
     if (!route.length || isPaused()) return;
     player = route.shift();
+    stride = stride === 1 ? 2 : 1;
     onStep();
     draw();
     if (!route.length) arrive();
