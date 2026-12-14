@@ -117,3 +117,9 @@ test('las demos de los casos 4 y 5 se pueden ganar', async () => {
     assert.equal(accuse(g, c.culprit, 'avistamiento', extra).won, true, `caso ${meta.id}`);
   }
 });
+
+test('los lugares con «el» se contraen', () => {
+  for (const id of [1, 2, 3, 4, 5]) {
+    for (const c of many(id, 100)) assert.doesNotMatch(JSON.stringify([c.knowledge, c.lies]), /\b(de|a) el\b/);
+  }
+});
