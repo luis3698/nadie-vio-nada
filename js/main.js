@@ -98,7 +98,7 @@ function start() {
 async function checkAi() {
   const status = $('#ai-status');
   if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
-    status.textContent = 'Para jugar con preguntas libres, descarga el proyecto, instala Ollama y abre iniciar.bat.';
+    status.textContent = 'En la web se juega la demo. Para preguntar con tus palabras, descarga el proyecto, instala Ollama y abre iniciar.bat.';
     return;
   }
   try {
@@ -110,7 +110,7 @@ async function checkAi() {
     $('#play-ai').disabled = false;
     status.textContent = 'Ollama está listo: pregunta lo que quieras.';
   } catch {
-    status.textContent = `No encontré Ollama con un modelo. Instálalo, ejecuta "ollama pull ${PREFERRED_MODEL}" y recarga. Mientras, juega la demo.`;
+    status.textContent = `Ollama no responde. Si ya lo tienes, ábrelo y recarga. Si no, instálalo y ejecuta "ollama pull ${PREFERRED_MODEL}". Mientras, juega la demo.`;
   }
 }
 
