@@ -1,5 +1,7 @@
 # 🦜 Nadie vio nada
 
+**[▶ Jugar la demo en el navegador](https://luis3698.github.io/nadie-vio-nada/)**
+
 Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. Cinco casos encadenados en La Cumbre, donde todos juran que no vieron nada y todos hablan de más.
 
 Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ollama](https://ollama.com): sin claves, sin pagos y sin enviar tus preguntas a ningún servidor.
