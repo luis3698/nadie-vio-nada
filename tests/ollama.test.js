@@ -129,3 +129,8 @@ test('no se puede quitar una negación', async () => {
   const said = 'Le aseguro que a las 22:00 Wilmer no estaba en la tienda.';
   assert.equal(await spoken(said, 'A las 22:00 Wilmer estaba en la tienda.'), said);
 });
+
+test('un tiempo agotado se anuncia como tal', async () => {
+  const slow = async () => { throw new DOMException('lento', 'TimeoutError'); };
+  await assert.rejects(engine(slow).interpret('x'), /La IA tardó demasiado/);
+});

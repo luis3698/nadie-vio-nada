@@ -94,3 +94,22 @@ test('cada persona tiene dos rasgos y cada rasgo lo comparten dos', () => {
   }
   assert.deepEqual(Object.values(count), [2, 2, 2, 2, 2, 2]);
 });
+
+test('al menos cuatro personas tienen testimonios sobre ellas', () => {
+  for (const c of CASES) {
+    const about = new Set(Object.values(c.knowledge).flatMap((k) => Object.keys(k.persona)));
+    assert.ok(about.size >= 4, `seed ${c.seed}`);
+  }
+});
+
+test('lo que se confirma es cierto', () => {
+  for (const c of CASES) {
+    for (const [id, k] of Object.entries(c.knowledge)) {
+      for (const [target, clues] of Object.entries(k.persona)) {
+        if (!clues.some((x) => x.id === `confirma-${target}`)) continue;
+        assert.ok(!c.lies[target]);
+        assert.equal(c.whereabouts[id][c.theftSlot], c.whereabouts[target][c.theftSlot]);
+      }
+    }
+  }
+});
