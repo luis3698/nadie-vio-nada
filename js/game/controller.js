@@ -2,7 +2,7 @@ import { ask, confront } from './state.js';
 import { sow, challenge } from '../rumor/rumor.js';
 import { LINES } from '../engines/scripted.js';
 
-export const DEMO_SEED = 2026;
+export const DEMO_SEED = 2026; // caso 1; ver js/data/cases.js
 const MAX_QUESTION = 300;
 
 export function createController(game, engine) {
