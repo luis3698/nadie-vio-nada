@@ -62,7 +62,7 @@ Un modelo pequeño olvida y se contradice, así que la verdad del caso nunca dep
 - El código genera culpable, hora, coartadas y testimonios, y garantiza que siempre haya dos pruebas. Las pruebas automáticas lo comprueban sobre 5000 casos.
 - La IA solo clasifica tu pregunta y pone la voz. El código decide qué pista se revela.
 - La IA nunca recibe quién es culpable, así que no lo puede soltar por más que se lo exijas.
-- Si el modelo improvisa una confesión, o inventa nombres o lugares cuando no tiene nada que contar, el código cambia la frase por una segura.
+- El código revisa cada respuesta: si el modelo cambia u omite una hora, un nombre, un rasgo o un lugar de la pista, o improvisa una confesión, se muestra la frase original.
 - La libreta guarda el texto escrito por el código, no lo que improvise el modelo.
 
 ## Desarrollo

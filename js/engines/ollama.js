@@ -62,7 +62,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
       const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
       const text = await chat(messages, { options: { temperature: 0.7, num_predict: 160 } });
       if (!text) throw new Error('La IA respondió vacío');
-      return guard(suspectId, facts, text);
+      return guard(suspectId, facts, text, question);
     },
   };
 }

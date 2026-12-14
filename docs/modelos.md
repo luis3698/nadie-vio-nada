@@ -11,4 +11,6 @@ La segunda fila se midió con las mismas 12 preguntas con las que se ajustaron l
 
 Observado: repite las pistas sin cambiar datos; cuando no tiene nada que contar improvisa, a veces sin sentido y una vez con una frase parecida a una confesión (de ahí `js/engines/guard.js`).
 
+En una partida real, al reformular una pista a veces la cambiaba o la omitía. `guard.js` compara los datos y, si no coinciden, muestra la frase escrita por el código.
+
 No se han probado otros modelos.
