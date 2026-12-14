@@ -1,0 +1,59 @@
+import { speakPrompt, classifyPrompt, TOPICS } from './prompts.js';
+import { SUSPECTS } from '../data/village.js';
+
+const API = 'http://localhost:11434/api';
+const TIMEOUT_MS = 60000;
+
+async function call(fetchFn, path, body) {
+  let response;
+  try {
+    response = await fetchFn(`${API}/${path}`, {
+      ...(body && { method: 'POST', body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new Error('Ollama no responde');
+  }
+  if (response.status === 404 && body) throw new Error(`No está el modelo ${body.model}. Descárgalo con: ollama pull ${body.model}`);
+  if (!response.ok) throw new Error(`Ollama respondió con error ${response.status}`);
+  return response.json();
+}
+
+export async function listModels(fetchFn = fetch) {
+  const data = await call(fetchFn, 'tags');
+  return data.models.map((m) => m.name);
+}
+
+const clean = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
+
+export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fetch(...args) }) {
+  const chat = async (messages, extra) => {
+    const data = await call(fetchFn, 'chat', { model, messages, stream: false, think: false, ...extra });
+    return clean(data.message?.content ?? '');
+  };
+
+  return {
+    async interpret(question) {
+      const ids = SUSPECTS.map((s) => s.id);
+      const format = {
+        type: 'object',
+        properties: { topic: { enum: TOPICS }, target: { enum: [...ids, 'ninguno'] } },
+        required: ['topic', 'target'],
+      };
+      const raw = await chat(classifyPrompt(question), { format, options: { temperature: 0 } });
+      try {
+        const { topic, target } = JSON.parse(raw);
+        if (!TOPICS.includes(topic)) return { topic: 'otro' };
+        return ids.includes(target) ? { topic, target } : { topic };
+      } catch {
+        return { topic: 'otro' };
+      }
+    },
+    async speak({ suspectId, question, facts, broke }) {
+      const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
+      const text = await chat(messages, { options: { temperature: 0.7, num_predict: 160 } });
+      if (!text) throw new Error('La IA respondió vacío');
+      return text;
+    },
+  };
+}
