@@ -197,3 +197,20 @@ test('solo en la cadena la IA puede clasificar una pregunta como «fuente»', ()
   assert.ok(topicsFor(THEMES[2]).includes('fuente'));
   assert.ok(!topicsFor(THEMES[1]).includes('fuente'));
 });
+
+test('preguntar la coartada no revela quiénes son los cómplices', () => {
+  for (const c of many(3, 300)) {
+    for (const id of [c.culprit, c.partner]) {
+      assert.ok(!SUSPECTS.some((s) => c.knowledge[id].coartada.said.includes(s.name)), `seed ${c.seed}`);
+    }
+  }
+});
+
+test('los nombres con artículo van en minúscula a mitad de frase', () => {
+  for (const id of [1, 2, 3]) {
+    for (const c of many(id, 100)) {
+      const texts = JSON.stringify([c.knowledge, c.lies]);
+      assert.doesNotMatch(texts, /[a-záéíóú,] La (profe|alcaldesa)/);
+    }
+  }
+});
