@@ -35,8 +35,13 @@ test('interpret lee el tema y el personaje', async () => {
   assert.deepEqual(await e.interpret('¿Qué sabe de don Fabio?'), { topic: 'persona', target: 'tendero' });
 });
 
-test('JSON inválido o tema desconocido da otro', async () => {
-  assert.deepEqual(await engine(reply('no sé')).interpret('x'), { topic: 'otro' });
+test('clasificación ilegible lanza Error para no gastar la pregunta', async () => {
+  for (const content of ['no sé', '', '<think>sin cerrar']) {
+    await assert.rejects(engine(reply(content)).interpret('x'), /no entendí/i);
+  }
+});
+
+test('tema desconocido en JSON válido da otro', async () => {
   assert.deepEqual(await engine(reply('{"topic":"confesion"}')).interpret('x'), { topic: 'otro' });
 });
 

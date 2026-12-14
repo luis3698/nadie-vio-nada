@@ -85,5 +85,5 @@ $('#people').replaceChildren(...SUSPECTS.map((s) => {
 }));
 
 const cast = $('#cast').getContext('2d');
-SUSPECTS.forEach((s, i) => drawPerson(cast, s.id, s.color, i * 24 + 6, 4));
+SUSPECTS.forEach((s, i) => drawPerson(cast, s.traits, s.color, i * 24 + 6, 4));
 checkAi();

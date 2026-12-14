@@ -101,13 +101,13 @@ export function createMap(canvas, { onTalk, onStep, isPaused }) {
 
     for (const s of SUSPECTS) {
       const [x, y] = SPOTS[s.id];
-      drawPerson(ctx, s.id, s.color, x * T + 2, y * T);
+      drawPerson(ctx, s.traits, s.color, x * T + 2, y * T);
       if (near(...player, s.id)) {
         ctx.fillStyle = '#ffcd75';
         ctx.fillRect(x * T + 6, y * T - 7, 4, 4);
       }
     }
-    drawPerson(ctx, 'detective', '#73413c', player[0] * T + 2, player[1] * T);
+    drawPerson(ctx, ['detective'], '#73413c', player[0] * T + 2, player[1] * T);
   }
 
   function arrive() {

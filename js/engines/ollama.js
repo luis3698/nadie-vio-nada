@@ -41,13 +41,16 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
         required: ['topic', 'target'],
       };
       const raw = await chat(classifyPrompt(question), { format, options: { temperature: 0 } });
+      let parsed;
       try {
-        const { topic, target } = JSON.parse(raw);
-        if (!TOPICS.includes(topic)) return { topic: 'otro' };
-        return ids.includes(target) ? { topic, target } : { topic };
+        parsed = JSON.parse(raw);
       } catch {
-        return { topic: 'otro' };
+        // Sin clasificación no hay turno: así no se gasta la pregunta.
+        throw new Error('La IA dijo «no entendí», inténtalo otra vez');
       }
+      const { topic, target } = parsed ?? {};
+      if (!TOPICS.includes(topic)) return { topic: 'otro' };
+      return ids.includes(target) ? { topic, target } : { topic };
     },
     async speak({ suspectId, question, facts, broke }) {
       const messages = [...speakPrompt(caseData, suspectId, facts, broke), { role: 'user', content: question }];
