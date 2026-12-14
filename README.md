@@ -1,49 +1,48 @@
 # 🦜 Nadie vio nada
 
-Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. La noche de la feria desapareció la Guacamaya de Oro y los seis sospechosos juran que no vieron nada. Interrógalos, pilla sus mentiras y acusa antes del amanecer.
+Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. Cinco casos encadenados en La Cumbre, donde todos juran que no vieron nada y todos hablan de más.
 
 Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ollama](https://ollama.com): sin claves, sin pagos y sin enviar tus preguntas a ningún servidor.
 
-## La regla que lo cambia todo
+![Escena del primer caso](docs/img/escena.jpg)
 
-Quien vio algo no lo suelta en frío: habla cuando le llega un rumor sobre el lugar donde estaba, o cuando ya se pilló a alguien mintiendo. Preguntar lo mismo a todos no sirve.
+## Qué lo hace distinto
+
+- **El chisme es un arma.** Sueltas un rumor, viaja de vecino en vecino y cada quien reacciona según lo que sabe.
+- **Nadie habla en frío.** Quien vio algo lo cuenta cuando le llega un rumor sobre el lugar donde estaba, o cuando ya se pilló a alguien mintiendo. Preguntar lo mismo a todos no sirve.
+- **Tú atas los hilos.** El tablero no saca conclusiones por ti.
 
 ## Casos
 
-| # | Caso | Cómo se gana |
+Cada uno se abre al ganar el anterior y trae su escenario, su música y una mecánica propia.
+
+| # | Caso | Mecánica | Para ganar |
+|---|---|---|---|
+| 1 | La Guacamaya de Oro (robo) | Deslices | Culpable y prueba |
+| 2 | La cosecha arruinada (sabotaje) | Seguir la cadena: «¿quién le contó?» | Quién inventó el chisme |
+| 3 | El concurso amañado (fraude) | Versiones distintas para dos cómplices | Los dos y la prueba |
+| 4 | La profe no llegó (desaparición) | Reloj hasta el amanecer | Responsable, prueba y lugar |
+| 5 | El último tinto (asesinato) | Rumores sembrados por el culpable | Culpable, prueba y rumor falso |
+
+Sin sangre ni escenas fuertes.
+
+| El pueblo | Un interrogatorio | El tablero |
 |---|---|---|
-| 1 | La Guacamaya de Oro (robo) | Cazar un desliz o cruzar pruebas |
-| 2 | La cosecha arruinada (sabotaje) | Seguir la cadena del chisme hasta quien lo inventó |
-| 3 | El concurso amañado (fraude) | Contar versiones distintas y delatar a los dos cómplices |
-
-## El pueblo chismea
-
-Suelta un rumor y viajará de vecino en vecino. Todos reaccionan dando una razón. Si el rumor cae donde el culpable **dice** haber estado, puede escapársele algo que no podría saber; pulsa **«¿Cómo lo sabe?»** para pillarlo (fallar cuesta 3 preguntas). Cuidado: un vecino puede repetir algo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.
-
-![El pueblo](docs/img/pueblo.jpg)
-
-| Un rumor | El tablero |
-|---|---|
-| ![Interrogatorio](docs/img/interrogatorio.jpg) | ![Tablero](docs/img/tablero.jpg) |
+| ![Pueblo](docs/img/pueblo.jpg) | ![Interrogatorio](docs/img/interrogatorio.jpg) | ![Tablero](docs/img/tablero.jpg) |
 
 ## Cómo se juega
 
-- Camina con las flechas o WASD, o toca el mapa. Con **E** o un toque hablas con quien tengas al lado.
-- Tienes **20 preguntas**. Las pistas quedan en la libreta.
-- Tienes **3 rumores** por caso. Visita a quien tenga un **!** en el mapa.
+- Camina con las flechas o WASD, o toca el mapa. Con **E** o un toque hablas con quien tengas al lado. Con **P**, pausa.
+- Tienes **20 preguntas** (18 en el caso contrarreloj) y **3 rumores**. Visita a quien tenga un **!** en el mapa.
+- Todos reaccionan dando una razón. Si alguien sabe algo que no podría saber, pulsa **«¿Cómo lo sabe?»**; fallar cuesta 3 preguntas.
 - Muestra una pista a quien creas que miente.
-- Cada rasgo (ruana, gafas, mochila…) lo comparten dos personas: cruza lo que se vio con lo que se halló.
-- Acusa a una persona con una prueba física del robo o con su desliz. Solo hay una oportunidad.
-- Ganas hasta 3 estrellas: resolver, usar 14 preguntas o menos y no alarmar del todo al culpable.
-
-## Casos
-
-Cinco casos encadenados: cada uno se abre al ganar el anterior. Por ahora está listo el primero, *La Guacamaya de Oro*; vienen sabotaje, fraude, desaparición y asesinato.
+- Ojo: un vecino puede repetir lo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.
+- Acusas una sola vez. Ganas hasta 3 estrellas: resolver, gastar pocas preguntas y no alarmar del todo al culpable.
 
 | | Modo demo | Juego completo |
 |---|---|---|
 | Qué necesitas | Navegador y Python | Además, Ollama y un modelo |
-| Caso 1 | Siempre el mismo | Nuevo en cada partida |
+| Los casos | Fijos | Nuevos en cada partida |
 | Preguntas | Botones | Lo que quieras escribir |
 
 ## Jugar en tu PC
@@ -81,7 +80,7 @@ node tools/comparar-modelos.mjs nemotron-3-nano:4b
 
 Un modelo pequeño olvida y se contradice, así que la verdad del caso nunca depende de él:
 
-- El código genera culpable, hora, coartadas y testimonios, y garantiza que siempre haya dos pruebas. Las pruebas automáticas lo comprueban sobre 5000 casos.
+- El código genera culpable, hora, coartadas y testimonios, y garantiza que cada caso tenga solución. Las pruebas automáticas lo comprueban sobre miles de casos.
 - La IA solo clasifica tu pregunta y pone la voz. El código decide qué pista se revela.
 - La IA nunca recibe quién es culpable, así que no lo puede soltar por más que se lo exijas.
 - El código revisa cada respuesta: si el modelo cambia u omite una hora, un nombre, un rasgo o un lugar de la pista, o improvisa una confesión, se muestra la frase original.
@@ -101,7 +100,7 @@ npm test
 | `js/game` | Reglas, turnos y progreso |
 | `js/rumor` | Motor del chisme |
 | `js/engines` | Motor de demo y motor de Ollama |
-| `js/ui` | Mapa, diálogos, libreta y sonido |
+| `js/ui` | Mapa, escenas, diálogos, tablero, sonido y música |
 
 ## Licencia
 
