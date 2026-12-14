@@ -14,9 +14,9 @@
       <p class="kicker">Un caso en el pueblo de La Cumbre</p>
       <h1>Nadie vio nada</h1>
       <canvas id="cast" width="144" height="24" aria-hidden="true"></canvas>
-      <p>La noche de la feria desapareció la Guacamaya de Oro. Pregunta, contradice y acusa antes del amanecer.</p>
+      <p>En La Cumbre nadie vio nada, pero todos hablan. Pregunta, siembra rumores y acusa antes del amanecer.</p>
       <button id="play-demo">Jugar la demo</button>
-      <p class="hint">Cinco casos. Lo que digas correrá por el pueblo.</p>
+      <p class="hint">Tres casos jugables de cinco. Lo que digas correrá por el pueblo.</p>
       <div class="box">
         <h2>Juego completo con IA</h2>
         <p id="ai-status">Buscando Ollama…</p>
@@ -74,7 +74,7 @@
       <div id="log" aria-live="polite"></div>
       <div id="demo-asks" class="row">
         <button data-topic="coartada">¿Dónde estaba?</button>
-        <button data-topic="trofeo">¿Vio algo del trofeo?</button>
+        <button data-topic="trofeo"></button>
         <button data-topic="motivo">¿Quién tendría motivos?</button>
         <label>¿Qué sabe de… <select id="about"></select></label>
         <button id="ask-about">Preguntar</button>
@@ -83,6 +83,9 @@
         <input id="question" maxlength="300" autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta">
         <button>Preguntar</button>
       </form>
+      <div id="chain-ask" class="row" hidden>
+        <button data-topic="fuente">¿Quién le contó el chisme?</button>
+      </div>
       <div class="row">
         <span>Rumor: hallaron</span>
         <select id="rumor-object" aria-label="Qué se halló"></select>
@@ -108,8 +111,9 @@
 
     <dialog id="accuse">
       <div class="who"><h2>Acusar</h2><button class="close" aria-label="Cerrar">X</button></div>
-      <p class="hint">Solo hay una oportunidad. Sirve algo visto o hallado en el robo, o un desliz: saber lo que nadie contó.</p>
+      <p id="accuse-hint" class="hint"></p>
       <label>Culpable <select id="suspect"></select></label>
+      <label id="partner-row" hidden>Cómplice <select id="suspect2"></select></label>
       <label>Prueba <select id="proof"></select></label>
       <button id="confirm-accuse">Acusar ahora</button>
     </dialog>

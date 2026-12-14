@@ -1,4 +1,4 @@
-import { speakPrompt, classifyPrompt, TOPICS } from './prompts.js';
+import { speakPrompt, classifyPrompt, topicsFor } from './prompts.js';
 import { SUSPECTS } from '../data/village.js';
 import { guard } from './guard.js';
 
@@ -42,12 +42,13 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
     },
     async interpret(question) {
       const ids = SUSPECTS.map((s) => s.id);
+      const topics = topicsFor(caseData.theme);
       const format = {
         type: 'object',
-        properties: { topic: { enum: TOPICS }, target: { enum: [...ids, 'ninguno'] } },
+        properties: { topic: { enum: topics }, target: { enum: [...ids, 'ninguno'] } },
         required: ['topic', 'target'],
       };
-      const raw = await chat(classifyPrompt(question), { format, options: { temperature: 0 } });
+      const raw = await chat(classifyPrompt(question, caseData.theme), { format, options: { temperature: 0 } });
       let parsed;
       try {
         parsed = JSON.parse(raw);
@@ -56,7 +57,7 @@ export function createOllamaEngine({ model, caseData, fetchFn = (...args) => fet
         throw new Error('La IA dijo «no entendí», inténtalo otra vez');
       }
       const { topic, target } = parsed ?? {};
-      if (!TOPICS.includes(topic)) return { topic: 'otro' };
+      if (!topics.includes(topic)) return { topic: 'otro' };
       return ids.includes(target) ? { topic, target } : { topic };
     },
     async speak({ suspectId, question, facts, broke }) {

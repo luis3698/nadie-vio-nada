@@ -4,6 +4,14 @@ Juego de detectives en pixel art donde **lo que dices corre por el pueblo**. La 
 
 Los personajes los puede actuar una IA que corre **en tu propio equipo** con [Ollama](https://ollama.com): sin claves, sin pagos y sin enviar tus preguntas a ningún servidor.
 
+## Casos
+
+| # | Caso | Cómo se gana |
+|---|---|---|
+| 1 | La Guacamaya de Oro (robo) | Cazar un desliz o cruzar pruebas |
+| 2 | La cosecha arruinada (sabotaje) | Seguir la cadena del chisme hasta quien lo inventó |
+| 3 | El concurso amañado (fraude) | Contar versiones distintas y delatar a los dos cómplices |
+
 ## El pueblo chismea
 
 Suelta un rumor y viajará de vecino en vecino. Todos reaccionan dando una razón. Si el rumor cae donde el culpable **dice** haber estado, puede escapársele algo que no podría saber; pulsa **«¿Cómo lo sabe?»** para pillarlo (fallar cuesta 3 preguntas). Cuidado: un vecino puede repetir algo que de verdad le contaron, y si el culpable oye tres rumores destruye una prueba.

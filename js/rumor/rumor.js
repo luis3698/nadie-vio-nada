@@ -25,7 +25,7 @@ export function challenge(game, lineId) {
   spend(game);
   const name = suspectById(line.who).name;
   // Acusar en falso ofende: cuesta caro.
-  if (line.kind !== 'desliz') {
+  if (!['desliz', 'complice'].includes(line.kind)) {
     for (let i = 1; i < FALSE_MARK_COST && game.left > 0; i++) spend(game);
   }
   let result = { caught: false, explanation: `${name} no dijo nada que no pudiera saber. Se ofende y pierdes tiempo.`, facts: [] };
@@ -38,6 +38,16 @@ export function challenge(game, lineId) {
     };
     note(game, [fact]);
     result = { caught: true, explanation: `${name} pierde el color: nadie le había contado eso.`, facts: [fact] };
+  } else if (line.kind === 'complice') {
+    const { culprit, partner } = game.case;
+    const other = suspectById(line.who === culprit ? partner : culprit).name;
+    const fact = {
+      id: 'complice', kind: 'complice', about: line.who, proves: culprit,
+      text: `${name} sabía lo que solo le contaste a ${other}: se hablan a escondidas.`,
+      said: 'Bueno... a veces hablamos. ¿Eso es delito?',
+    };
+    note(game, [fact]);
+    result = { caught: true, explanation: `${name} se enreda: eso solo se lo dijiste a ${other}.`, facts: [fact] };
   } else if (line.kind === 'eco') {
     result.explanation = `${name} habla con ${suspectById(line.source).name}: fue quien se lo contó.`;
   }
